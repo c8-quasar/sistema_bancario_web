@@ -1,8 +1,28 @@
-Proyecto: Sistema Bancario Web
-Los clientes necesitan una aplicación web que les permita gestionar su dinero de forma autónoma, segura y clara, sin intermediarios. En concreto, deben poder:
+# Guía de Marca BBVA
 
-Acceder con su cuenta y ver de un vistazo su situación financiera.
-Mover dinero entre sus cuentas y hacia otras personas, con la seguridad de que el sistema no permite operaciones inválidas (por ejemplo, transferir más de lo que tienen).
-Consultar y filtrar el historial de sus movimientos.
-Recibir retroalimentación clara (confirmaciones, errores, alertas) en cada acción.
-El equipo debe diseñar, planificar y desarrollar esta solución aplicando buenas prácticas de frontend, consumo de APIs REST y gestión ágil de proyectos.
+## Identidad visual
+La interfaz usa azul oscuro para el encabezado y azul claro para destacar información.
+El fondo es gris muy claro y las tarjetas son blancas.
+
+## Colores
+- Azul principal: `#072146`
+- Azul claro: `#1464a5`
+- Fondo: `#f4f7f8`
+- Texto: `#121212`
+- Blanco: `#ffffff`
+
+## Tipografía
+Se usa Arial, una tipografía sencilla y fácil de leer.
+
+## Componentes
+- Menú con enlaces a Inicio y Cuentas.
+- Tarjetas para el saldo, las tarjetas y los movimientos.
+- Botones para abrir, bloquear y desbloquear cuentas.
+
+## Pantallas
+- Dashboard: saludo, saldo, tarjetas enmascaradas y cinco movimientos.
+- Cuentas: lista de cuentas y controles para abrirlas o cambiar su estado.
+
+## Datos
+Esta versión es una demostración con datos ficticios.
+No se deben ingresar datos bancarios reales.
