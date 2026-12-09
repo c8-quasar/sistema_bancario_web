@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBVA | Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Conecta esta página con los estilos comunes -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <!-- Menú común -->
+  <header class="encabezado"> 
+    <a class="logo" href="dashboard.html">BBVA</a>
+
+    <nav class="menu">
+      <a href="dashboard.html">Inicio</a>
+      <a href="cuentas.html">Cuentas</a>
+    </nav>
+  </header>
+
+  <main class="contenido">
+    <h1>Hola, Ana</h1>
+
+    <section class="tarjeta saldo">
+      <h2>Saldo consolidado</h2>
+      <p id="saldo-total">$1.250.000</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Tus tarjetas</h2>
+      <p>Tarjeta débito ···· 4821</p>
+      <p>Tarjeta crédito ···· 9017</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Últimos movimientos</h2>
+      <ul id="lista-movimientos"></ul>
+    </section>
+  </main>
+
+  <!-- Carga el JavaScript que llena la lista de movimientos -->
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
