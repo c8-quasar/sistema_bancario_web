@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | Prototipo BBVA</title>
+    <!-- Librerías: Tailwind, Animate.css y SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Nuestros estilos -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <main class="w-full max-w-md bg-white p-8 rounded-lg shadow-lg animate__animated animate__fadeInUp">
+        <h1 class="marca text-3xl font-bold">BBVA</h1>
+        <h2 class="text-xl mt-2">Crea tu cuenta</h2>
+        <p class="text-sm text-gray-600 mb-4">Prototipo académico. Usa datos ficticios.</p>
+
+        <!-- "required" obliga a llenar cada campo -->
+        <form id="formRegistro" class="space-y-3">
+            <label class="block">Nombre completo
+                <input id="nombre" type="text" class="campo" required>
+            </label>
+            <label class="block">Documento
+                <input id="documento" type="text" class="campo" pattern="[0-9]{6,12}" title="De 6 a 12 números"
+                    required>
+            </label>
+            <label class="block">Fecha de nacimiento
+                <input id="fechaNacimiento" type="date" class="campo" required>
+            </label>
+            <label class="block">Correo
+                <input id="correo" type="email" class="campo" required>
+            </label>
+            <label class="block">Teléfono
+                <input id="telefono" type="tel" class="campo" pattern="[0-9]{10}" title="10 números" required>
+            </label>
+            <label class="block">Contraseña
+                <input id="password" type="password" class="campo" minlength="6" required>
+            </label>
+            <button type="submit" class="boton">Registrarme</button>
+        </form>
+    </main>
+
+    <!-- type="module" permite usar import y export -->
+    <script type="module" src="js/registro.js"></script>
+</body>
+
+</html>

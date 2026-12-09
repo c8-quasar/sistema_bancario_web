@@ -1,4 +1,11 @@
-Proyecto: Sistema Bancario Web
+# Sistema Bancario Web (prototipo académico)
+No es un sitio oficial de BBVA. Usar solo datos ficticios.
+
+## Cómo ejecutar
+1. npm install
+2. npm run api   (JSON Server 0.17.4, puerto 3000)
+3. Abrir registro.html con Live Server
+
 Los clientes necesitan una aplicación web que les permita gestionar su dinero de forma autónoma, segura y clara, sin intermediarios. En concreto, deben poder:
 
 Acceder con su cuenta y ver de un vistazo su situación financiera.
