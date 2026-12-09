@@ -1,4 +1,6 @@
 import { iniciarSesion } from "./api.js";
+// NUEVO: importamos la función que guarda la sesión
+import { guardarSesion } from "./sesion.js";
 
 // 1. Tomamos el formulario
 const formulario = document.getElementById("formLogin");
@@ -28,11 +30,14 @@ formulario.addEventListener("submit", async (evento) => {
             return; // detiene el proceso
         }
 
-        // 6. Si existe, damos la bienvenida
-        // (En BBVA-10 aquí guardaremos la sesión y en BBVA-11 redirigiremos)
+        // NUEVO: 6. Si existe, guardamos la sesión en el navegador
+        guardarSesion(usuario);
+
+        // 7. Damos la bienvenida
+        // (En BBVA-11 aquí redirigiremos al dashboard)
         Swal.fire("¡Bienvenida/o!", `Hola, ${usuario.nombre}`, "success");
     } catch (error) {
-        // 7. Si la API está apagada o falla
+        // 8. Si la API está apagada o falla
         Swal.fire("Error", "No pudimos conectar con el servidor.", "error");
     }
 });
