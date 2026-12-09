@@ -45,3 +45,9 @@ export function protegerRuta() {
   // 3. Si hay sesión, devolvemos sus datos
   return sesion;
 }
+
+// Borra la sesión guardada en el navegador
+export function eliminarSesion() {
+  // removeItem borra solo la clave de nuestra sesión
+  sessionStorage.removeItem(CLAVE_SESION);
+}
