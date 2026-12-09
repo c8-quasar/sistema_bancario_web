@@ -41,3 +41,10 @@ formulario.addEventListener("submit", async (evento) => {
         Swal.fire("Error", "No pudimos conectar con el servidor.", "error");
     }
 });
+
+import { guardarSesion, obtenerSesion } from "./sesion.js";
+
+// Si ya hay sesión iniciada, no tiene sentido ver el login
+if (obtenerSesion() !== null) {
+  window.location.replace("dashboard.html");
+}

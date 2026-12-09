@@ -27,3 +27,21 @@ export function obtenerSesion() {
   // 3. Convertimos el texto otra vez a objeto con JSON.parse
   return JSON.parse(texto);
 }
+
+
+// Revisa si hay sesión. Si NO hay, manda a la persona al login.
+// Devuelve la sesión si existe, o null si no existe.
+export function protegerRuta() {
+  // 1. Buscamos la sesión guardada (función del BBVA-10)
+  const sesion = obtenerSesion();
+
+  // 2. Si no hay sesión, redirigimos al login
+  if (sesion === null) {
+    // replace no deja la página protegida en el historial del navegador
+    window.location.replace("index.html");
+    return null;
+  }
+
+  // 3. Si hay sesión, devolvemos sus datos
+  return sesion;
+}
