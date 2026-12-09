@@ -19,3 +19,15 @@ export async function crearUsuario(usuario) {
     if (!respuesta.ok) throw new Error("Error al guardar");
     return await respuesta.json();
 }
+
+// Busca un usuario que tenga ese correo Y esa contraseña
+// Devuelve el usuario si lo encuentra, o null si no existe
+export async function iniciarSesion(correo, password) {
+    const respuesta = await fetch(
+        `${API_URL}/usuarios?correo=${encodeURIComponent(correo)}&password=${encodeURIComponent(password)}`
+    );
+    if (!respuesta.ok) throw new Error("Error al consultar");
+
+    const lista = await respuesta.json(); // JSON Server siempre devuelve una lista
+    return lista[0] || null; // si la lista está vacía, no hay coincidencia
+}

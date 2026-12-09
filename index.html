@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | Prototipo BBVA</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <main class="w-full max-w-md bg-white p-8 rounded-lg shadow-lg animate__animated animate__fadeInUp">
+        <h1 class="marca text-3xl font-bold">BBVA</h1>
+        <h2 class="text-xl mt-2">Inicia sesión</h2>
+        <p class="text-sm text-gray-600 mb-4">Prototipo académico. Usa datos ficticios.</p>
+
+        <!-- Este formulario es el que "tiembla" si los datos son incorrectos -->
+        <form id="formLogin" class="space-y-3">
+            <label class="block">Correo
+                <input id="correo" type="email" class="campo" required>
+            </label>
+            <label class="block">Contraseña
+                <input id="password" type="password" class="campo" required>
+            </label>
+            <button type="submit" class="boton">Entrar</button>
+        </form>
+
+        <p class="text-sm mt-4">
+            ¿No tienes cuenta?
+            <a href="registro.html" class="marca font-semibold underline">Regístrate</a>
+        </p>
+    </main>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+
+</html>

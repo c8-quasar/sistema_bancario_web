@@ -4,7 +4,7 @@ No es un sitio oficial de BBVA. Usar solo datos ficticios.
 ## Cómo ejecutar
 1. npm install
 2. npm run api   (JSON Server 0.17.4, puerto 3000)
-3. Abrir registro.html con Live Server
+3. Abrir index.html con Live Server
 
 Los clientes necesitan una aplicación web que les permita gestionar su dinero de forma autónoma, segura y clara, sin intermediarios. En concreto, deben poder:
 
