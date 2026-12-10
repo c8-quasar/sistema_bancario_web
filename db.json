@@ -1,0 +1,13 @@
+{
+  "usuarios": [
+    {
+      "nombre": "Vanessa",
+      "documento": "123456789",
+      "fechaNacimiento": "1995-02-26",
+      "correo": "calidad.banosmoviles@sye.com.co",
+      "telefono": "3207279490",
+      "password": "123456",
+      "id": 1
+    }
+  ]
+}

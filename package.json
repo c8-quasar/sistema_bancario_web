@@ -1,0 +1,25 @@
+{
+  "name": "sistema_bancario_web",
+  "version": "1.0.0",
+  "description": "Proyecto: Sistema Bancario Web\r Los clientes necesitan una aplicación web que les permita gestionar su dinero de forma autónoma, segura y clara, sin intermediarios. En concreto, deben poder:",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "api": "json-server --watch db.json --port 3000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/c8-quasar/sistema_bancario_web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/c8-quasar/sistema_bancario_web/issues"
+  },
+  "homepage": "https://github.com/c8-quasar/sistema_bancario_web#readme",
+  "dependencies": {
+    "json-server": "0.17.4"
+  }
+}
