@@ -1,0 +1,40 @@
+/* Variables de marca */
+:root {
+    --azul: #004481;
+    --azul-oscuro: #072146;
+    --aqua: #2dcccd;
+}
+
+body {
+    background: var(--azul-oscuro);
+}
+
+.marca {
+    color: var(--azul);
+}
+
+/* Cajas de texto */
+.campo {
+    width: 100%;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.campo:focus {
+    outline: 2px solid var(--aqua);
+}
+
+/* Botón principal */
+.boton {
+    width: 100%;
+    background: var(--azul);
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.boton:hover {
+    background: var(--azul-oscuro);
+}
