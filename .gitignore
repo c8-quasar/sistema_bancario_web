@@ -1,1 +1,8 @@
 node_modules/
+
+# VS Code temporary files
+**/.vscode/*.log
+**/.vscode/*.tmp
+**/.vscode/*.swp
+**/.vscode/*.bak
+**/.vscode/*.orig
