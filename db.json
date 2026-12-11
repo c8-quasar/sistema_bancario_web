@@ -1,13 +1,205 @@
 {
-  "usuarios": [
+  "users": [
     {
-      "nombre": "Vanessa",
-      "documento": "123456789",
-      "fechaNacimiento": "1995-02-26",
-      "correo": "calidad.banosmoviles@sye.com.co",
-      "telefono": "3207279490",
-      "password": "123456",
-      "id": 1
+      "id": 1,
+      "name": "Carlos Ramírez",
+      "email": "carlos@prueba.com",
+      "phone": "3001234567",
+      "address": "Calle 10 # 20-30",
+      "document": "1000000001",
+      "password": "Prueba123"
+    },
+    {
+      "id": 2,
+      "name": "Laura Gómez",
+      "email": "laura@prueba.com",
+      "phone": "3012345678",
+      "address": "Carrera 15 # 40-20",
+      "document": "1000000002",
+      "password": "Prueba456"
+    },
+    {
+      "id": 3,
+      "name": "Andrés Torres",
+      "email": "andres@prueba.com",
+      "phone": "3023456789",
+      "address": "Avenida 30 # 50-10",
+      "document": "1000000003",
+      "password": "Prueba789"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 101,
+      "userId": 1,
+      "number": "**** **** 1234",
+      "type": "Ahorros",
+      "balance": 2500000
+    },
+    {
+      "id": 102,
+      "userId": 1,
+      "number": "**** **** 5678",
+      "type": "Corriente",
+      "balance": 850000
+    },
+    {
+      "id": 201,
+      "userId": 2,
+      "number": "**** **** 2222",
+      "type": "Ahorros",
+      "balance": 1800000
+    },
+    {
+      "id": 301,
+      "userId": 3,
+      "number": "**** **** 3333",
+      "type": "Ahorros",
+      "balance": 3200000
+    },
+    {
+      "id": 302,
+      "userId": 3,
+      "number": "**** **** 4444",
+      "type": "Corriente",
+      "balance": 1200000
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "accountId": 101,
+      "type": "deposito",
+      "description": "Pago de nómina",
+      "amount": 1800000,
+      "date": "2026-12-01T09:00:00"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "accountId": 101,
+      "type": "retiro",
+      "description": "Retiro en cajero",
+      "amount": 200000,
+      "date": "2026-12-02T11:30:00"
+    },
+    {
+      "id": 3,
+      "userId": 1,
+      "accountId": 102,
+      "type": "transferencia_recibida",
+      "description": "Transferencia recibida",
+      "amount": 350000,
+      "date": "2026-12-03T14:20:00"
+    },
+    {
+      "id": 4,
+      "userId": 1,
+      "accountId": 101,
+      "type": "transferencia_enviada",
+      "description": "Transferencia a otro usuario",
+      "amount": 150000,
+      "date": "2026-12-04T16:10:00"
+    },
+    {
+      "id": 5,
+      "userId": 1,
+      "accountId": 102,
+      "type": "deposito",
+      "description": "Consignación",
+      "amount": 500000,
+      "date": "2026-12-05T10:15:00"
+    },
+    {
+      "id": 6,
+      "userId": 1,
+      "accountId": 101,
+      "type": "retiro",
+      "description": "Compra en supermercado",
+      "amount": 95000,
+      "date": "2026-12-06T12:45:00"
+    },
+    {
+      "id": 7,
+      "userId": 1,
+      "accountId": 102,
+      "type": "transferencia_enviada",
+      "description": "Pago de servicio",
+      "amount": 120000,
+      "date": "2026-12-07T08:30:00"
+    },
+    {
+      "id": 8,
+      "userId": 1,
+      "accountId": 101,
+      "type": "transferencia_recibida",
+      "description": "Dinero recibido",
+      "amount": 275000,
+      "date": "2026-12-08T13:00:00"
+    },
+    {
+      "id": 9,
+      "userId": 1,
+      "accountId": 102,
+      "type": "retiro",
+      "description": "Compra en farmacia",
+      "amount": 45000,
+      "date": "2026-12-09T15:25:00"
+    },
+    {
+      "id": 10,
+      "userId": 1,
+      "accountId": 101,
+      "type": "deposito",
+      "description": "Consignación en oficina",
+      "amount": 220000,
+      "date": "2026-12-10T09:40:00"
+    },
+    {
+      "id": 11,
+      "userId": 1,
+      "accountId": 101,
+      "type": "retiro",
+      "description": "Retiro en cajero",
+      "amount": 100000,
+      "date": "2026-12-10T11:20:00"
+    },
+    {
+      "id": 12,
+      "userId": 1,
+      "accountId": 102,
+      "type": "transferencia_recibida",
+      "description": "Transferencia familiar",
+      "amount": 80000,
+      "date": "2026-12-10T12:10:00"
+    },
+    {
+      "id": 13,
+      "userId": 2,
+      "accountId": 201,
+      "type": "deposito",
+      "description": "Pago de nómina",
+      "amount": 1500000,
+      "date": "2026-12-02T09:00:00"
+    },
+    {
+      "id": 14,
+      "userId": 3,
+      "accountId": 301,
+      "type": "retiro",
+      "description": "Retiro en cajero",
+      "amount": 100000,
+      "date": "2026-12-04T10:00:00"
+    },
+    {
+      "id": 15,
+      "userId": 3,
+      "accountId": 302,
+      "type": "transferencia_recibida",
+      "description": "Transferencia recibida",
+      "amount": 300000,
+      "date": "2026-12-06T15:00:00"
     }
   ]
 }
