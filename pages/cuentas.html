@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBVA | Cuentas</title>
+
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <a class="logo" href="dashboard.html">BBVA</a>
+
+    <nav class="menu">
+      <a href="dashboard.html">Inicio</a>
+      <a href="cuentas.html" aria-current="page">Cuentas</a>
+    </nav>
+  </header>
+
+  <main class="contenido">
+    <h1>Mis cuentas</h1>
+    <p>Desde aquí puedes abrir una cuenta y cambiar su estado.</p>
+
+    <div class="apertura-cuenta">
+      <label for="tipo-nueva-cuenta">
+        Tipo de cuenta nueva
+        <select id="tipo-nueva-cuenta">
+          <option value="Ahorros">Ahorros</option>
+          <option value="Corriente">Corriente</option>
+        </select>
+      </label>
+      <button id="abrir-cuenta" type="button">Abrir una cuenta</button>
+    </div>
+    <p id="aviso-cuenta" class="aviso" aria-live="polite"></p>
+
+    <section class="tarjeta">
+      <h2>Hacer una transferencia</h2>
+      <p>Las transferencias de esta demostración no envían dinero real.</p>
+
+      <form id="form-transferencia">
+        <div class="campos-transferencia">
+          <label for="cuenta-origen">
+            Cuenta de origen
+            <select id="cuenta-origen" required></select>
+          </label>
+
+          <div id="destino-propio">
+            <label for="cuenta-destino">
+              Mi cuenta de destino
+              <select id="cuenta-destino" required></select>
+            </label>
+          </div>
+
+          <label for="tipo-destino">
+            Tipo de destino
+            <select id="tipo-destino">
+              <option value="propia">Una de mis cuentas</option>
+              <option value="externa">Otra cuenta</option>
+            </select>
+          </label>
+
+          <div id="destino-externo" class="campos-destino-externo" hidden>
+            <label for="nombre-destinatario">
+              Nombre del destinatario
+              <input id="nombre-destinatario" type="text" maxlength="80" autocomplete="off">
+            </label>
+
+            <label for="banco-destino">
+              Banco de destino
+              <select id="banco-destino">
+                <option value="BBVA">BBVA</option>
+                <option value="Bancolombia">Bancolombia</option>
+                <option value="Davivienda">Davivienda</option>
+                <option value="Banco de Bogotá">Banco de Bogotá</option>
+              </select>
+            </label>
+
+            <label for="numero-destino">
+              Número de cuenta destino
+              <input id="numero-destino" type="text" inputmode="numeric" minlength="8" maxlength="20" pattern="[0-9]{8,20}" autocomplete="off">
+            </label>
+
+            <label for="tipo-cuenta-destino">
+              Tipo de cuenta destino
+              <select id="tipo-cuenta-destino">
+                <option value="Ahorros">Ahorros</option>
+                <option value="Corriente">Corriente</option>
+              </select>
+            </label>
+          </div>
+
+          <label for="monto-transferencia">
+            Monto en pesos
+            <input id="monto-transferencia" type="text" inputmode="numeric" maxlength="15" placeholder="Ej. 50000 o 50.000" autocomplete="off" required>
+          </label>
+        </div>
+
+        <button id="boton-transferir" type="submit">Transferir</button>
+        <p id="aviso-transferencia" class="aviso" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Cuentas disponibles</h2>
+      <ul id="lista-cuentas"></ul>
+    </section>
+  </main>
+
+  <script src="../js/datos.js"></script>
+  <script src="../js/cuentas.js"></script>
+</body>
+</html>
