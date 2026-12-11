@@ -1,0 +1,184 @@
+<!doctype html>
+
+<html lang="es">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi perfil | Sistema Bancario</title>
+
+    <link rel="stylesheet" href="../css/perfil.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>BBVA</h2>
+          <span>Prototipo académico</span>
+        </div>
+
+        <nav class="menu">
+          <a href="#" class="menu-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Inicio</span>
+          </a>
+
+          <a href="historial.html" class="menu-item">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Historial</span>
+          </a>
+
+          <a href="perfil.html" class="menu-item active">
+            <i class="fa-solid fa-user"></i>
+            <span>Mi perfil</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>Prototipo académico</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="top-header">
+          <div>
+            <h1>Mi perfil</h1>
+            <p>Administra tu información personal y seguridad.</p>
+          </div>
+
+          <div class="user-info">
+            <div class="user-avatar">U</div>
+
+            <div>
+              <strong id="nombreUsuario">Usuario</strong>
+              <span>Cliente</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="profile-section">
+          <div class="section-title">
+            <h2>Información personal</h2>
+            <p>Consulta y actualiza tus datos personales.</p>
+          </div>
+
+          <form id="formPerfil">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="nombre">Nombre completo</label>
+                <input
+                  type="text"
+                  id="nombre"
+                  name="nombre"
+                  placeholder="Nombre completo"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="correo">Correo electrónico</label>
+                <input
+                  type="email"
+                  id="correo"
+                  name="correo"
+                  placeholder="correo@ejemplo.com"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="telefono">Teléfono</label>
+                <input
+                  type="tel"
+                  id="telefono"
+                  name="telefono"
+                  placeholder="Número de teléfono"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="documento">Número de documento</label>
+                <input
+                  type="text"
+                  id="documento"
+                  name="documento"
+                  placeholder="Número de documento"
+                  readonly
+                />
+
+                <small>Este campo no se puede modificar.</small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="guardarPerfil">Guardar cambios</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="profile-section">
+          <div class="section-title">
+            <h2>Seguridad</h2>
+            <p>Actualiza tu contraseña para proteger tu cuenta.</p>
+          </div>
+
+          <form id="formPassword">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="passwordActual"> Contraseña actual </label>
+
+                <input
+                  type="password"
+                  id="passwordActual"
+                  name="passwordActual"
+                  placeholder="Ingresa tu contraseña actual"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="passwordNueva"> Nueva contraseña </label>
+
+                <input
+                  type="password"
+                  id="passwordNueva"
+                  name="passwordNueva"
+                  placeholder="Ingresa tu nueva contraseña"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="confirmarPassword">
+                  Confirmar nueva contraseña
+                </label>
+
+                <input
+                  type="password"
+                  id="confirmarPassword"
+                  name="confirmarPassword"
+                  placeholder="Confirma tu nueva contraseña"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="cambiarPassword">
+                Actualizar contraseña
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="../js/perfil.js"></script>
+
+  </body>
+</html>
