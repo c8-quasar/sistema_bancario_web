@@ -4,18 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BBVA | Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
   <!-- Conecta esta página con los estilos comunes -->
   <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body>
   <!-- Menú común -->
-  <header class="encabezado"> 
+  <header class="encabezado">
     <a class="logo" href="dashboard.html">BBVA</a>
 
     <nav class="menu">
-      <a href="dashboard.html">Inicio</a>
+      <a href="dashboard.html" aria-current="page">Inicio</a>
       <a href="cuentas.html">Cuentas</a>
     </nav>
   </header>
@@ -25,22 +23,45 @@
 
     <section class="tarjeta saldo">
       <h2>Saldo consolidado</h2>
-      <p id="saldo-total">$1.250.000</p>
+      <p id="saldo-total"></p>
     </section>
 
     <section class="tarjeta">
       <h2>Tus tarjetas</h2>
-      <p>Tarjeta débito ···· 4821</p>
-      <p>Tarjeta crédito ···· 9017</p>
+      <div class="tarjetas-grid">
+        <article class="tarjeta-producto debito">
+          <h3>Tarjeta débito</h3>
+          <p class="numero-tarjeta">···· 4821</p>
+        </article>
+
+        <article class="tarjeta-producto credito">
+          <h3>Tarjeta de crédito</h3>
+          <p class="numero-tarjeta">···· 9017</p>
+        </article>
+      </div>
     </section>
 
     <section class="tarjeta">
-      <h2>Últimos movimientos</h2>
+      <h2>Consulta una cuenta</h2>
+      <label for="selector-cuenta">Selecciona una cuenta</label>
+      <select id="selector-cuenta"></select>
+
+      <div class="resumen-cuenta">
+        <p><strong>Número de cuenta:</strong> <span id="numero-cuenta"></span></p>
+        <p><strong>Tipo:</strong> <span id="tipo-cuenta"></span></p>
+        <p><strong>Estado:</strong> <span id="estado-cuenta"></span></p>
+        <p><strong>Saldo:</strong> <span id="saldo-cuenta"></span></p>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Movimientos de esta cuenta</h2>
       <ul id="lista-movimientos"></ul>
     </section>
   </main>
 
   <!-- Carga el JavaScript que llena la lista de movimientos -->
+  <script src="../js/datos.js"></script>
   <script src="../js/dashboard.js"></script>
 </body>
 </html>
