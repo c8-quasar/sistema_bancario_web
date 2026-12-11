@@ -142,6 +142,32 @@
           </div>
         </section>
 
+        <section class="transactions-section" aria-labelledby="tablaTitulo">
+          <h2 id="tablaTitulo" class="visually-hidden">Detalle de movimientos</h2>
+          <p id="mensajeEstado" class="status-message" role="status" aria-live="polite">
+            Cargando movimientos...
+          </p>
+          <div class="table-container">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Cuenta</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Valor</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovimientos">
+                <tr>
+                  <td colspan="6" class="empty-message">Cargando movimientos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <div class="pagination-container">
           <p id="infoPaginacion">Mostrando 0 de 0 movimientos</p>
 
