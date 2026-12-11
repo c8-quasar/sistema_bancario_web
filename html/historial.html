@@ -1,60 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Historial de movimientos | Sistema Bancario</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <link rel="stylesheet" href="css/historial.css">
+    <link rel="stylesheet" href="../css/historial.css" />
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-</head>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
 
-<body>
-
+  <body>
     <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>BBVA</h2>
+          <span>Banco de prueba</span>
+        </div>
 
-<aside class="sidebar">
-
-    <div class="logo">
-        <h2>BBVA</h2>
-        <span>Banco de prueba</span>
-    </div>
-
-    <nav class="menu">
-
-        <a href="#" class="menu-item">
+        <nav class="menu">
+          <a href="#" class="menu-item">
             <i class="fa-solid fa-house"></i>
             <span>Inicio</span>
-        </a>
+          </a>
 
-        <a href="historial.html" class="menu-item active">
+          <a href="historial.html" class="menu-item active">
             <i class="fa-solid fa-clock-rotate-left"></i>
             <span>Historial</span>
-        </a>
+          </a>
 
-        <a href="perfil.html" class="menu-item">
+          <a href="perfil.html" class="menu-item">
             <i class="fa-solid fa-user"></i>
             <span>Mi perfil</span>
-        </a>
+          </a>
+        </nav>
 
-    </nav>
+        <div class="sidebar-footer">
+          <span>Prototipo académico</span>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="top-header">
+          <div>
+            <h1>Historial de movimientos</h1>
+            <p>Consulta y administra tus movimientos bancarios.</p>
+          </div>
 
-    <div class="sidebar-footer">
-        <span>Prototipo académico</span>
+          <div class="user-info">
+            <div class="user-avatar">CR</div>
+
+            <div>
+              <strong>Carlos Ramírez</strong>
+              <span>Usuario de prueba</span>
+            </div>
+          </div>
+        </header>
+        <section class="summary-cards">
+          <article class="summary-card">
+            <div class="summary-icon income-icon">
+              <i class="fa-solid fa-arrow-down"></i>
+            </div>
+
+            <div>
+              <p>Total de ingresos</p>
+              <h2 id="totalIngresos">$0</h2>
+            </div>
+          </article>
+
+          <article class="summary-card">
+            <div class="summary-icon expense-icon">
+              <i class="fa-solid fa-arrow-up"></i>
+            </div>
+
+            <div>
+              <p>Total de gastos</p>
+              <h2 id="totalGastos">$0</h2>
+            </div>
+          </article>
+
+          <article class="summary-card">
+            <div class="summary-icon movements-icon">
+              <i class="fa-solid fa-list"></i>
+            </div>
+
+            <div>
+              <p>Movimientos registrados</p>
+              <h2 id="totalMovimientos">0</h2>
+            </div>
+          </article>
+        </section>
+
+        <section class="filters-section">
+          <div class="section-heading">
+            <div>
+              <h2>Movimientos</h2>
+              <p>Filtra tus operaciones bancarias.</p>
+            </div>
+            <button id="limpiarFiltros" class="clear-button">
+              <i class="fa-solid fa-rotate-left"></i> Limpiar filtros
+            </button>
+          </div>
+
+          <div class="filters-grid">
+            <div class="filter-group">
+              <label for="filtroCuenta">Cuenta</label>
+              <select id="filtroCuenta">
+                <option value="">Todas las cuentas</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtroTipo">Tipo de movimiento</label>
+              <select id="filtroTipo">
+                <option value="">Todos los movimientos</option>
+                <option value="deposito">Depósitos</option>
+                <option value="retiro">Retiros</option>
+                <option value="transferencia_recibida">
+                  Transferencias recibidas
+                </option>
+                <option value="transferencia_enviada">
+                  Transferencias enviadas
+                </option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fechaInicio">Desde</label>
+              <input type="date" id="fechaInicio" />
+            </div>
+
+            <div class="filter-group">
+              <label for="fechaFin">Hasta</label>
+              <input type="date" id="fechaFin" />
+            </div>
+          </div>
+        </section>
+
+        <div class="pagination-container">
+          <p id="infoPaginacion">Mostrando 0 de 0 movimientos</p>
+
+          <div class="pagination-buttons">
+            <button id="paginaAnterior" disabled>
+              <i class="fa-solid fa-chevron-left"></i>
+              Anterior
+            </button>
+
+            <span id="paginaActual">1</span>
+
+            <button id="paginaSiguiente" disabled>
+              Siguiente
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </main>
     </div>
-
-</aside>
-
-    </div>
-
-    <script type="module" src="js/historial.js"></script>
-
-</body>
-
+    <script type="module" src="../js/historial.js"></script>
+  </body>
 </html>
