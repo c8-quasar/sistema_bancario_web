@@ -1,7 +1,14 @@
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+.hidden,
+[hidden] {
+    display: none !important;
 }
 
 body {
@@ -22,7 +29,6 @@ body {
     padding: 30px;
     min-width: 0;
 }
-
 
 .sidebar {
     width: 100%;
@@ -100,7 +106,6 @@ body {
 /* =====================================
    ENCABEZADO PRINCIPAL
 ===================================== */
-
 .top-header {
     display: flex;
     justify-content: space-between;
@@ -157,7 +162,6 @@ body {
 /* =====================================
    TARJETAS DE RESUMEN
 ===================================== */
-
 .summary-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -211,6 +215,9 @@ body {
     font-size: 22px;
 }
 
+/* =====================================
+   FILTROS Y TABLA DE MOVIMIENTOS
+===================================== */
 .filters-section {
     background-color: white;
     padding: 24px;
@@ -355,7 +362,6 @@ body {
     border: 0;
 }
 
-
 .pagination-container {
     display: flex;
     justify-content: space-between;
@@ -395,7 +401,9 @@ body {
     color: #072146;
 }
 
-
+/* =====================================
+   MEDIA QUERIES (RESPONSIVE)
+===================================== */
 @media (max-width: 1000px) {
     .summary-cards {
         grid-template-columns: repeat(2, 1fr);

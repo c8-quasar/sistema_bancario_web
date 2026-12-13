@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BBVA | Mi Perfil</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="../css/perfil.css">
+</head>
+<body class="hidden">
+  <div class="dashboard">
+    <!-- Barra superior unificada -->
+    <header class="sidebar">
+      <div class="logo">
+        <h2>BBVA</h2>
+        <span>Banca Digital</span>
+      </div>
+
+      <nav class="menu" aria-label="Navegación principal">
+        <a href="./dashboard.html" class="menu-item">
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
+        </a>
+        <a href="./cuentas.html" class="menu-item">
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Cuentas
+        </a>
+        <a href="./core.html" class="menu-item">
+          <i class="fa-solid fa-right-left" aria-hidden="true"></i> Operaciones
+        </a>
+        <a href="./historial.html" class="menu-item">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historial
+        </a>
+        <a href="./perfil.html" class="menu-item active" aria-current="page">
+          <i class="fa-solid fa-user" aria-hidden="true"></i> Perfil
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btnCerrarSesion" style="background: #eaf2fa; color: #1464a5; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <div class="top-header">
+        <div>
+          <h1>Mi Perfil</h1>
+          <p>Consulta y actualiza tus datos personales y credenciales de acceso.</p>
+        </div>
+      </div>
+
+      <section class="profile-section">
+        <div class="section-title">
+          <h2>Información Personal</h2>
+          <p>Los campos de documento y correo están protegidos por seguridad.</p>
+        </div>
+
+        <form id="formPerfil">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nombre">Nombre completo</label>
+              <input type="text" id="nombre" name="nombre" required>
+            </div>
+
+            <div class="form-group">
+              <label for="documento">Documento de identidad</label>
+              <input type="text" id="documento" name="documento" readonly>
+              <small>No editable desde banca digital.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="correo">Correo electrónico</label>
+              <input type="email" id="correo" name="correo" readonly>
+              <small>Asociado a tu inicio de sesión.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="telefono">Teléfono celular</label>
+              <input type="tel" id="telefono" name="telefono" pattern="[0-9]{10}" title="10 dígitos numéricos">
+            </div>
+
+            <div class="form-group">
+              <label for="passwordNueva">Nueva contraseña (opcional)</label>
+              <input type="password" id="passwordNueva" name="passwordNueva" minlength="6" placeholder="Dejar vacío para conservar la actual">
+              <small>Mínimo 6 caracteres si deseas cambiarla.</small>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnGuardarPerfil">Guardar cambios</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scripts en orden de dependencia -->
+  <script type="module" src="../js/guardia.js"></script>
+  <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/perfil.js"></script>
+</body>
+</html>

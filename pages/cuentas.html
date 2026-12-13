@@ -4,22 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BBVA | Cuentas</title>
-
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="../css/styles.css">
 </head>
-<body>
-  <header class="encabezado">
-    <a class="logo" href="dashboard.html">BBVA</a>
+<body class="hidden">
+  <header class="bbva-topbar">
+    <div class="bbva-topbar-inner">
+      <div class="bbva-topbar-header">
+        <a class="bbva-brand" href="./dashboard.html">
+          <span class="bbva-brand-title">BBVA</span>
+          <span class="bbva-brand-sub">Banca Digital</span>
+        </a>
 
-    <nav class="menu">
-      <a href="dashboard.html">Inicio</a>
-      <a href="cuentas.html" aria-current="page">Cuentas</a>
-    </nav>
+        <button
+          type="button"
+          id="btnMenuHamburguesa"
+          class="bbva-menu-toggle"
+          aria-expanded="false"
+          aria-controls="bbvaMenuCollapse"
+          aria-label="Abrir menú de navegación"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bbva-menu-collapse" id="bbvaMenuCollapse">
+        <nav class="bbva-nav" aria-label="Navegación principal">
+          <a href="./dashboard.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Inicio</span>
+          </a>
+          <a href="./cuentas.html" class="bbva-nav-link activo" aria-current="page">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+            </svg>
+            <span>Cuentas</span>
+          </a>
+          <a href="./core.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+            </svg>
+            <span>Operaciones</span>
+          </a>
+          <a href="./historial.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+            <span>Historial</span>
+          </a>
+          <a href="./perfil.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Perfil</span>
+          </a>
+        </nav>
+
+        <div class="bbva-topbar-actions">
+          <button type="button" id="btnCerrarSesion" class="bbva-btn-logout">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+            </svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="contenido">
     <h1>Mis cuentas</h1>
-    <p>Desde aquí puedes abrir una cuenta y cambiar su estado.</p>
+    <p>Desde aquí puedes abrir una nueva cuenta, consultar su saldo y cambiar su estado.</p>
 
     <div class="apertura-cuenta">
       <label for="tipo-nueva-cuenta">
@@ -34,79 +93,13 @@
     <p id="aviso-cuenta" class="aviso" aria-live="polite"></p>
 
     <section class="tarjeta">
-      <h2>Hacer una transferencia</h2>
-      <p>Las transferencias de esta demostración no envían dinero real.</p>
-
-      <form id="form-transferencia">
-        <div class="campos-transferencia">
-          <label for="cuenta-origen">
-            Cuenta de origen
-            <select id="cuenta-origen" required></select>
-          </label>
-
-          <div id="destino-propio">
-            <label for="cuenta-destino">
-              Mi cuenta de destino
-              <select id="cuenta-destino" required></select>
-            </label>
-          </div>
-
-          <label for="tipo-destino">
-            Tipo de destino
-            <select id="tipo-destino">
-              <option value="propia">Una de mis cuentas</option>
-              <option value="externa">Otra cuenta</option>
-            </select>
-          </label>
-
-          <div id="destino-externo" class="campos-destino-externo" hidden>
-            <label for="nombre-destinatario">
-              Nombre del destinatario
-              <input id="nombre-destinatario" type="text" maxlength="80" autocomplete="off">
-            </label>
-
-            <label for="banco-destino">
-              Banco de destino
-              <select id="banco-destino">
-                <option value="BBVA">BBVA</option>
-                <option value="Bancolombia">Bancolombia</option>
-                <option value="Davivienda">Davivienda</option>
-                <option value="Banco de Bogotá">Banco de Bogotá</option>
-              </select>
-            </label>
-
-            <label for="numero-destino">
-              Número de cuenta destino
-              <input id="numero-destino" type="text" inputmode="numeric" minlength="8" maxlength="20" pattern="[0-9]{8,20}" autocomplete="off">
-            </label>
-
-            <label for="tipo-cuenta-destino">
-              Tipo de cuenta destino
-              <select id="tipo-cuenta-destino">
-                <option value="Ahorros">Ahorros</option>
-                <option value="Corriente">Corriente</option>
-              </select>
-            </label>
-          </div>
-
-          <label for="monto-transferencia">
-            Monto en pesos
-            <input id="monto-transferencia" type="text" inputmode="numeric" maxlength="15" placeholder="Ej. 50000 o 50.000" autocomplete="off" required>
-          </label>
-        </div>
-
-        <button id="boton-transferir" type="submit">Transferir</button>
-        <p id="aviso-transferencia" class="aviso" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <section class="tarjeta">
       <h2>Cuentas disponibles</h2>
       <ul id="lista-cuentas"></ul>
     </section>
   </main>
 
-  <script src="../js/datos.js"></script>
-  <script src="../js/cuentas.js"></script>
+  <script type="module" src="../js/guardia.js"></script>
+  <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/cuentas.js"></script>
 </body>
 </html>

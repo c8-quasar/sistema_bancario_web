@@ -1,21 +1,13 @@
-import {
-  getAccountsByUser,
-  getAccountByNumber,
-  updateAccount,
-  createTransaction,
-  getUsers
-} from "./api.js";
-import { checkAuth, logout } from "./auth.js";
+import { API_URL, buscarUsuarios } from "./api.js";
+import { protegerRuta, eliminarSesion } from "./sesion.js";
 
-// 1. Verificar sesión activa
-const currentUser = checkAuth();
+const currentUser = protegerRuta();
 
-// Estado local del módulo
 let userAccounts = [];
 let allUsers = [];
-let currentOperation = "deposit"; // 'deposit' | 'withdrawal' | 'transfer_own' | 'transfer_third'
+let currentOperation = "deposit";
+let usandoModoLocal = false;
 
-// Referencias del DOM
 const opTabs = document.querySelectorAll(".op-tab");
 const operationCard = document.getElementById("operationCard");
 const receiptSection = document.getElementById("receiptSection");
@@ -36,9 +28,8 @@ const amountInput = document.getElementById("amount");
 const descriptionInput = document.getElementById("description");
 const btnSubmit = document.getElementById("btnSubmitOperation");
 const btnNewOperation = document.getElementById("btnNewOperation");
-const btnLogout = document.getElementById("btnLogout");
+const btnLogout = document.getElementById("btnLogout") || document.getElementById("btnCerrarSesion");
 
-// Formateador de moneda local (COP)
 const formatCurrency = (value) =>
   new Intl.NumberFormat("es-CO", {
     style: "currency",
@@ -47,44 +38,124 @@ const formatCurrency = (value) =>
     maximumFractionDigits: 2
   }).format(value);
 
-const getAccountTypeName = (type) =>
-  type === "savings" ? "Cuenta de Ahorros BBVA" : "Cuenta Corriente BBVA";
+const getAccountTypeName = (type) => {
+  const t = String(type || "").toLowerCase();
+  return t === "savings" || t === "ahorros"
+    ? "Cuenta de Ahorros BBVA"
+    : "Cuenta Corriente BBVA";
+};
 
-// Inicialización
-document.addEventListener("DOMContentLoaded", async () => {
-  if (btnLogout) {
-    btnLogout.addEventListener("click", logout);
+async function fetchAccountsByUser(userId) {
+  const res = await fetch(`${API_URL}/accounts?userId=${encodeURIComponent(userId)}`);
+  if (!res.ok) throw new Error("Sin endpoint /accounts");
+  return await res.json();
+}
+
+async function fetchAccountByNumber(accountNumber) {
+  const res = await fetch(`${API_URL}/accounts?number=${encodeURIComponent(accountNumber)}`);
+  if (!res.ok) throw new Error("Error consultando cuenta destino");
+  const list = await res.json();
+  return list[0] || null;
+}
+
+async function patchAccountBalance(id, balance) {
+  const res = await fetch(`${API_URL}/accounts/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ balance })
+  });
+  if (!res.ok) throw new Error("No se pudo actualizar el saldo");
+  return await res.json();
+}
+
+async function postTransaction(payload) {
+  const res = await fetch(`${API_URL}/transactions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, userId: currentUser.id })
+  });
+  if (!res.ok) throw new Error("No se pudo registrar el movimiento");
+  return await res.json();
+}
+
+function mapLocalAccounts() {
+  if (!window.BBVA) return [];
+  return window.BBVA.leerCuentas().map((c) => ({
+    id: c.id,
+    userId: currentUser.id,
+    number: c.numero,
+    type: c.tipo === "Corriente" ? "checking" : "savings",
+    status: c.estado === "Activa" ? "active" : "blocked",
+    balance: Number(c.saldo)
+  }));
+}
+
+async function initOperations() {
+  if (!currentUser) return;
+
+  if (btnLogout && btnLogout.id === "btnLogout") {
+    btnLogout.addEventListener("click", async () => {
+      const conf = await Swal.fire({
+        title: "¿Cerrar sesión?",
+        text: "Tendrás que iniciar sesión de nuevo para entrar.",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Sí, salir",
+        cancelButtonText: "Cancelar"
+      });
+      if (conf.isConfirmed) {
+        eliminarSesion();
+        window.location.replace("../index.html");
+      }
+    });
   }
 
   setupTabListeners();
   setupFormListeners();
   await loadInitialData();
-});
+}
 
 async function loadInitialData() {
   try {
     const [accounts, users] = await Promise.all([
-      getAccountsByUser(currentUser.id),
-      getUsers()
+      fetchAccountsByUser(currentUser.id),
+      buscarUsuarios("", "").catch(() => [])
     ]);
-    userAccounts = accounts;
-    allUsers = users;
+
+    if (Array.isArray(accounts) && accounts.length > 0) {
+      userAccounts = accounts;
+      usandoModoLocal = false;
+    } else {
+      userAccounts = mapLocalAccounts();
+      usandoModoLocal = true;
+    }
+    allUsers = Array.isArray(users) ? users : [];
     renderAccountSelects();
-  } catch (error) {
-    Swal.fire({
-      icon: "error",
-      title: "Error de conexión",
-      text: "No se pudieron cargar tus cuentas BBVA. Verifica que JSON Server esté activo.",
-      confirmButtonColor: "#004481"
-    });
+  } catch {
+    userAccounts = mapLocalAccounts();
+    usandoModoLocal = true;
+    renderAccountSelects();
+
+    if (!userAccounts.length) {
+      Swal.fire({
+        icon: "error",
+        title: "Error de conexión",
+        text: "No se pudieron cargar tus cuentas BBVA. Verifica que JSON Server esté activo.",
+        confirmButtonColor: "#004481"
+      });
+    }
   }
 }
 
 function renderAccountSelects() {
+  if (!sourceAccountSelect || !targetOwnSelect) return;
+
   if (!userAccounts.length) {
     sourceAccountSelect.innerHTML = `<option value="">No tienes cuentas registradas</option>`;
     targetOwnSelect.innerHTML = `<option value="">No tienes cuentas disponibles</option>`;
-    sourceBalanceHint.textContent = "Abre una cuenta en la sección Cuentas para comenzar.";
+    if (sourceBalanceHint) {
+      sourceBalanceHint.textContent = "Abre una cuenta en la sección Cuentas para comenzar.";
+    }
     return;
   }
 
@@ -103,18 +174,19 @@ function renderAccountSelects() {
 }
 
 function updateSourceBalanceHint() {
-  const selectedId = Number(sourceAccountSelect.value);
-  const account = userAccounts.find((a) => Number(a.id) === selectedId);
+  if (!sourceAccountSelect || !sourceBalanceHint) return;
+  const selectedId = String(sourceAccountSelect.value);
+  const account = userAccounts.find((a) => String(a.id) === selectedId);
   if (!account) {
     sourceBalanceHint.textContent = "";
     return;
   }
 
   if (account.status === "blocked") {
-    sourceBalanceHint.className = "text-xs text-bbva-danger font-semibold mt-1";
+    sourceBalanceHint.className = "text-xs text-red-600 font-semibold mt-1";
     sourceBalanceHint.textContent = "⚠️ Esta cuenta está bloqueada y no puede realizar operaciones.";
   } else {
-    sourceBalanceHint.className = "text-xs text-bbva-cyan font-medium mt-1";
+    sourceBalanceHint.className = "text-xs text-[#1464A5] font-medium mt-1";
     sourceBalanceHint.textContent = `Saldo disponible: ${formatCurrency(account.balance)}`;
   }
 }
@@ -122,7 +194,6 @@ function updateSourceBalanceHint() {
 function setupTabListeners() {
   opTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      // Actualizar estilos visuales de pestañas
       opTabs.forEach((t) => {
         t.classList.remove("active", "bg-bbva-medium", "text-white", "shadow-sm");
         t.classList.add("bg-white", "text-bbva-core", "border", "border-slate-200");
@@ -137,15 +208,14 @@ function setupTabListeners() {
 }
 
 function updateOperationUI() {
-  // Asegurar que se vea el formulario y no el comprobante anterior
-  receiptSection.classList.add("hidden");
-  operationCard.classList.remove("hidden");
+  receiptSection?.classList.add("hidden");
+  operationCard?.classList.remove("hidden");
 
-  ownTargetGroup.classList.add("hidden");
-  thirdTargetGroup.classList.add("hidden");
-  amountInput.value = "";
-  descriptionInput.value = "";
-  targetThirdInput.value = "";
+  ownTargetGroup?.classList.add("hidden");
+  thirdTargetGroup?.classList.add("hidden");
+  if (amountInput) amountInput.value = "";
+  if (descriptionInput) descriptionInput.value = "";
+  if (targetThirdInput) targetThirdInput.value = "";
 
   switch (currentOperation) {
     case "deposit":
@@ -162,73 +232,67 @@ function updateOperationUI() {
       formTitle.textContent = "Transferencia entre cuentas propias";
       formSubtitle.textContent = "Mueve dinero al instante entre tus productos BBVA.";
       sourceAccountLabel.textContent = "Cuenta de origen";
-      ownTargetGroup.classList.remove("hidden");
+      ownTargetGroup?.classList.remove("hidden");
       break;
     case "transfer_third":
       formTitle.textContent = "Transferencia a terceros BBVA";
       formSubtitle.textContent = "Envía dinero a otro cliente BBVA ingresando su número de cuenta.";
       sourceAccountLabel.textContent = "Cuenta de origen";
-      thirdTargetGroup.classList.remove("hidden");
+      thirdTargetGroup?.classList.remove("hidden");
       break;
   }
 }
 
 function setupFormListeners() {
-  sourceAccountSelect.addEventListener("change", updateSourceBalanceHint);
+  sourceAccountSelect?.addEventListener("change", updateSourceBalanceHint);
 
-  btnNewOperation.addEventListener("click", () => {
-    receiptSection.classList.add("hidden");
-    operationCard.classList.remove("hidden");
-    operationForm.reset();
+  btnNewOperation?.addEventListener("click", () => {
+    receiptSection?.classList.add("hidden");
+    operationCard?.classList.remove("hidden");
+    operationForm?.reset();
     renderAccountSelects();
   });
 
-  operationForm.addEventListener("submit", async (e) => {
+  operationForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     await handleOperationSubmit();
   });
 }
 
 async function handleOperationSubmit() {
-  const sourceId = Number(sourceAccountSelect.value);
-  const sourceAccount = userAccounts.find((a) => Number(a.id) === sourceId);
+  const sourceId = String(sourceAccountSelect.value);
+  const sourceAccount = userAccounts.find((a) => String(a.id) === sourceId);
   const rawAmount = amountInput.value.trim();
   const amount = Number(rawAmount);
   const customDesc = descriptionInput.value.trim();
 
-  // 1. Validar existencia y estado de cuenta origen
   if (!sourceAccount) {
     return showValidationError("Debes seleccionar una cuenta válida.");
   }
   if (sourceAccount.status === "blocked") {
     return showValidationError("La cuenta seleccionada está bloqueada y no permite operaciones.");
   }
-
-  // 2. Validar monto numérico > 0
   if (!rawAmount || Number.isNaN(amount) || amount <= 0) {
     return showValidationError("Ingresa un monto numérico válido mayor a $0.");
   }
-
-  // 3. Validar saldo suficiente en retiros y transferencias
   if (currentOperation !== "deposit" && amount > sourceAccount.balance) {
     return showValidationError(
       `Saldo insuficiente. Tu saldo disponible es ${formatCurrency(sourceAccount.balance)}.`
     );
   }
 
-  // 4. Validaciones específicas según tipo de operación
   let targetAccount = null;
-  let targetOwnerName = currentUser.name;
+  let targetOwnerName = currentUser.nombre;
 
   if (currentOperation === "transfer_own") {
-    const targetId = Number(targetOwnSelect.value);
+    const targetId = String(targetOwnSelect.value);
     if (!targetId) {
       return showValidationError("Selecciona la cuenta destino propia.");
     }
     if (targetId === sourceId) {
       return showValidationError("No puedes transferir dinero a la misma cuenta de origen.");
     }
-    targetAccount = userAccounts.find((a) => Number(a.id) === targetId);
+    targetAccount = userAccounts.find((a) => String(a.id) === targetId);
     if (!targetAccount) {
       return showValidationError("La cuenta destino no es válida.");
     }
@@ -246,14 +310,23 @@ async function handleOperationSubmit() {
       return showValidationError("No puedes transferir a tu misma cuenta de origen.");
     }
 
-    try {
-      btnSubmit.disabled = true;
-      targetAccount = await getAccountByNumber(targetNumber);
-    } catch (error) {
-      btnSubmit.disabled = false;
-      return showValidationError("No se encontró ninguna cuenta BBVA con ese número.");
-    } finally {
-      btnSubmit.disabled = false;
+    if (!usandoModoLocal) {
+      try {
+        btnSubmit.disabled = true;
+        targetAccount = await fetchAccountByNumber(targetNumber);
+      } catch {
+        targetAccount = null;
+      } finally {
+        btnSubmit.disabled = false;
+      }
+    } else {
+      targetAccount = userAccounts.find((a) => a.number === targetNumber) || {
+        id: "externa",
+        number: targetNumber,
+        status: "active",
+        balance: 0,
+        esExternaLocal: true
+      };
     }
 
     if (!targetAccount) {
@@ -263,11 +336,10 @@ async function handleOperationSubmit() {
       return showValidationError("La cuenta destino se encuentra bloqueada y no admite abonos.");
     }
 
-    const owner = allUsers.find((u) => Number(u.id) === Number(targetAccount.userId));
-    targetOwnerName = owner ? owner.name : "Cliente BBVA";
+    const owner = allUsers.find((u) => String(u.id) === String(targetAccount.userId));
+    targetOwnerName = owner ? (owner.nombre || owner.name) : "Cliente BBVA";
   }
 
-  // 5. Mostrar resumen de confirmación en SweetAlert2
   const operationNames = {
     deposit: "Depósito a cuenta propia",
     withdrawal: "Retiro de cuenta propia",
@@ -306,7 +378,6 @@ async function handleOperationSubmit() {
 
   if (!confirmation.isConfirmed) return;
 
-  // 6. Ejecutar actualización de saldos y registro en transactions
   await executeOperation({
     sourceAccount,
     targetAccount,
@@ -332,67 +403,95 @@ async function executeOperation({
     const nowISO = new Date().toISOString();
     let newSourceBalance = sourceAccount.balance;
 
-    if (currentOperation === "deposit") {
-      newSourceBalance = sourceAccount.balance + amount;
-      await updateAccount(sourceAccount.id, { balance: newSourceBalance });
-
-      await createTransaction({
-        accountId: Number(sourceAccount.id),
-        type: "deposit",
-        amount,
-        description: customDesc || "Depósito en canal digital BBVA",
-        targetAccount: null,
-        balanceAfter: newSourceBalance,
-        date: nowISO
-      });
-    } else if (currentOperation === "withdrawal") {
-      newSourceBalance = sourceAccount.balance - amount;
-      await updateAccount(sourceAccount.id, { balance: newSourceBalance });
-
-      await createTransaction({
-        accountId: Number(sourceAccount.id),
-        type: "withdrawal",
-        amount,
-        description: customDesc || "Retiro en canal digital BBVA",
-        targetAccount: null,
-        balanceAfter: newSourceBalance,
-        date: nowISO
-      });
+    if (usandoModoLocal && window.BBVA) {
+      if (currentOperation === "deposit") {
+        const res = window.BBVA.registrarMovimiento(
+          sourceAccount.id,
+          customDesc || "Depósito en canal digital BBVA",
+          amount
+        );
+        if (!res.ok) throw new Error(res.mensaje);
+        newSourceBalance = res.saldo;
+      } else if (currentOperation === "withdrawal") {
+        const res = window.BBVA.registrarMovimiento(
+          sourceAccount.id,
+          customDesc || "Retiro en canal digital BBVA",
+          -amount
+        );
+        if (!res.ok) throw new Error(res.mensaje);
+        newSourceBalance = res.saldo;
+      } else if (currentOperation === "transfer_own") {
+        const res = window.BBVA.transferir(sourceAccount.id, targetAccount.id, amount);
+        if (!res.ok) throw new Error(res.mensaje);
+        newSourceBalance = sourceAccount.balance - amount;
+      } else {
+        const res = window.BBVA.transferirExterna(
+          sourceAccount.id,
+          "BBVA Colombia",
+          targetOwnerName,
+          targetAccount.number,
+          "Ahorros",
+          amount
+        );
+        if (!res.ok) throw new Error(res.mensaje);
+        newSourceBalance = sourceAccount.balance - amount;
+      }
     } else {
-      // Transferencia (propia o a terceros): 2 PATCH + 2 POST
-      newSourceBalance = sourceAccount.balance - amount;
-      const newTargetBalance = targetAccount.balance + amount;
+      if (currentOperation === "deposit") {
+        newSourceBalance = sourceAccount.balance + amount;
+        await patchAccountBalance(sourceAccount.id, newSourceBalance);
+        await postTransaction({
+          accountId: sourceAccount.id,
+          type: "deposito",
+          amount,
+          description: customDesc || "Depósito en canal digital BBVA",
+          targetAccount: null,
+          balanceAfter: newSourceBalance,
+          date: nowISO
+        });
+      } else if (currentOperation === "withdrawal") {
+        newSourceBalance = sourceAccount.balance - amount;
+        await patchAccountBalance(sourceAccount.id, newSourceBalance);
+        await postTransaction({
+          accountId: sourceAccount.id,
+          type: "retiro",
+          amount,
+          description: customDesc || "Retiro en canal digital BBVA",
+          targetAccount: null,
+          balanceAfter: newSourceBalance,
+          date: nowISO
+        });
+      } else {
+        newSourceBalance = sourceAccount.balance - amount;
+        const newTargetBalance = targetAccount.balance + amount;
 
-      await updateAccount(sourceAccount.id, { balance: newSourceBalance });
-      await updateAccount(targetAccount.id, { balance: newTargetBalance });
+        await patchAccountBalance(sourceAccount.id, newSourceBalance);
+        await patchAccountBalance(targetAccount.id, newTargetBalance);
 
-      // Registro de egreso en cuenta origen
-      await createTransaction({
-        accountId: Number(sourceAccount.id),
-        type: "transfer_out",
-        amount,
-        description: customDesc || `Transferencia a ${targetOwnerName}`,
-        targetAccount: targetAccount.number,
-        balanceAfter: newSourceBalance,
-        date: nowISO
-      });
+        await postTransaction({
+          accountId: sourceAccount.id,
+          type: "transferencia_enviada",
+          amount,
+          description: customDesc || `Transferencia a ${targetOwnerName}`,
+          targetAccount: targetAccount.number,
+          balanceAfter: newSourceBalance,
+          date: nowISO
+        });
 
-      // Registro de ingreso en cuenta destino
-      await createTransaction({
-        accountId: Number(targetAccount.id),
-        type: "transfer_in",
-        amount,
-        description: customDesc || `Transferencia recibida de ${currentUser.name}`,
-        targetAccount: sourceAccount.number,
-        balanceAfter: newTargetBalance,
-        date: nowISO
-      });
+        await postTransaction({
+          accountId: targetAccount.id,
+          type: "transferencia_recibida",
+          amount,
+          description: customDesc || `Transferencia recibida de ${currentUser.nombre}`,
+          targetAccount: sourceAccount.number,
+          balanceAfter: newTargetBalance,
+          date: nowISO
+        });
+      }
     }
 
-    // Refrescar datos en memoria y selects sin recargar página
     await loadInitialData();
 
-    // Mostrar comprobante digital
     showDigitalReceipt({
       operationLabel,
       date: nowISO,
@@ -406,7 +505,7 @@ async function executeOperation({
     Swal.fire({
       icon: "error",
       title: "Error al procesar la operación",
-      text: "Ocurrió un problema comunicándose con el servidor. Intenta nuevamente.",
+      text: error.message || "Ocurrió un problema comunicándose con el servidor.",
       confirmButtonColor: "#DA3851"
     });
   } finally {
@@ -429,19 +528,21 @@ function showDigitalReceipt({
   document.getElementById("recSource").textContent = sourceNumber;
 
   const targetWrap = document.getElementById("recTargetWrap");
-  if (targetInfo) {
-    targetWrap.classList.remove("hidden");
-    document.getElementById("recTarget").textContent = targetInfo;
-  } else {
-    targetWrap.classList.add("hidden");
+  if (targetWrap) {
+    if (targetInfo) {
+      targetWrap.classList.remove("hidden");
+      document.getElementById("recTarget").textContent = targetInfo;
+    } else {
+      targetWrap.classList.add("hidden");
+    }
   }
 
   document.getElementById("recAmount").textContent = formatCurrency(amount);
   document.getElementById("recNewBalance").textContent = formatCurrency(newBalance);
   document.getElementById("recDesc").textContent = description;
 
-  operationCard.classList.add("hidden");
-  receiptSection.classList.remove("hidden");
+  operationCard?.classList.add("hidden");
+  receiptSection?.classList.remove("hidden");
 }
 
 function showValidationError(message) {
@@ -452,3 +553,5 @@ function showValidationError(message) {
     confirmButtonColor: "#004481"
   });
 }
+
+initOperations();

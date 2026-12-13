@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Carlos Ramírez",
       "email": "carlos@prueba.com",
       "phone": "3001234567",
@@ -10,7 +10,7 @@
       "password": "Prueba123"
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Laura Gómez",
       "email": "laura@prueba.com",
       "phone": "3012345678",
@@ -19,55 +19,81 @@
       "password": "Prueba456"
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Andrés Torres",
       "email": "andres@prueba.com",
       "phone": "3023456789",
       "address": "Avenida 30 # 50-10",
       "document": "1000000003",
       "password": "Prueba789"
+    },
+    {
+      "name": "Sebastian Gil",
+      "email": "seba@gmail.com",
+      "phone": "3001234567",
+      "address": "Sin dirección registrada",
+      "document": "1122397489",
+      "birthDate": "2004-10-05",
+      "password": "123456",
+      "id": "OhyXekl-dHI"
     }
   ],
   "accounts": [
     {
-      "id": 101,
+      "id": "101",
       "userId": 1,
       "number": "**** **** 1234",
       "type": "Ahorros",
-      "balance": 2500000
+      "balance": 102400000
     },
     {
-      "id": 102,
+      "id": "102",
       "userId": 1,
       "number": "**** **** 5678",
       "type": "Corriente",
       "balance": 850000
     },
     {
-      "id": 201,
+      "id": "201",
       "userId": 2,
       "number": "**** **** 2222",
       "type": "Ahorros",
       "balance": 1800000
     },
     {
-      "id": 301,
+      "id": "301",
       "userId": 3,
       "number": "**** **** 3333",
       "type": "Ahorros",
       "balance": 3200000
     },
     {
-      "id": 302,
+      "id": "302",
       "userId": 3,
       "number": "**** **** 4444",
       "type": "Corriente",
       "balance": 1200000
+    },
+    {
+      "userId": 1,
+      "number": "**** **** 9450",
+      "type": "Ahorros",
+      "status": "Activa",
+      "balance": 1000000000,
+      "id": "3MM5rtbTZMk"
+    },
+    {
+      "userId": "OhyXekl-dHI",
+      "number": "**** **** 8361",
+      "type": "Ahorros",
+      "status": "Activa",
+      "balance": 100000000000,
+      "id": "mzOsJjVie64"
     }
   ],
   "transactions": [
     {
-      "id": 1,
+      "id": "1",
       "userId": 1,
       "accountId": 101,
       "type": "deposito",
@@ -76,7 +102,7 @@
       "date": "2026-12-01T09:00:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "userId": 1,
       "accountId": 101,
       "type": "retiro",
@@ -85,7 +111,7 @@
       "date": "2026-12-02T11:30:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "userId": 1,
       "accountId": 102,
       "type": "transferencia_recibida",
@@ -94,7 +120,7 @@
       "date": "2026-12-03T14:20:00"
     },
     {
-      "id": 4,
+      "id": "4",
       "userId": 1,
       "accountId": 101,
       "type": "transferencia_enviada",
@@ -103,7 +129,7 @@
       "date": "2026-12-04T16:10:00"
     },
     {
-      "id": 5,
+      "id": "5",
       "userId": 1,
       "accountId": 102,
       "type": "deposito",
@@ -112,7 +138,7 @@
       "date": "2026-12-05T10:15:00"
     },
     {
-      "id": 6,
+      "id": "6",
       "userId": 1,
       "accountId": 101,
       "type": "retiro",
@@ -121,7 +147,7 @@
       "date": "2026-12-06T12:45:00"
     },
     {
-      "id": 7,
+      "id": "7",
       "userId": 1,
       "accountId": 102,
       "type": "transferencia_enviada",
@@ -130,7 +156,7 @@
       "date": "2026-12-07T08:30:00"
     },
     {
-      "id": 8,
+      "id": "8",
       "userId": 1,
       "accountId": 101,
       "type": "transferencia_recibida",
@@ -139,7 +165,7 @@
       "date": "2026-12-08T13:00:00"
     },
     {
-      "id": 9,
+      "id": "9",
       "userId": 1,
       "accountId": 102,
       "type": "retiro",
@@ -148,7 +174,7 @@
       "date": "2026-12-09T15:25:00"
     },
     {
-      "id": 10,
+      "id": "10",
       "userId": 1,
       "accountId": 101,
       "type": "deposito",
@@ -157,7 +183,7 @@
       "date": "2026-12-10T09:40:00"
     },
     {
-      "id": 11,
+      "id": "11",
       "userId": 1,
       "accountId": 101,
       "type": "retiro",
@@ -166,7 +192,7 @@
       "date": "2026-12-10T11:20:00"
     },
     {
-      "id": 12,
+      "id": "12",
       "userId": 1,
       "accountId": 102,
       "type": "transferencia_recibida",
@@ -175,7 +201,7 @@
       "date": "2026-12-10T12:10:00"
     },
     {
-      "id": 13,
+      "id": "13",
       "userId": 2,
       "accountId": 201,
       "type": "deposito",
@@ -184,7 +210,7 @@
       "date": "2026-12-02T09:00:00"
     },
     {
-      "id": 14,
+      "id": "14",
       "userId": 3,
       "accountId": 301,
       "type": "retiro",
@@ -193,13 +219,91 @@
       "date": "2026-12-04T10:00:00"
     },
     {
-      "id": 15,
+      "id": "15",
       "userId": 3,
       "accountId": 302,
       "type": "transferencia_recibida",
       "description": "Transferencia recibida",
       "amount": 300000,
       "date": "2026-12-06T15:00:00"
+    },
+    {
+      "accountId": "101",
+      "type": "deposito",
+      "amount": 1000000,
+      "description": "jj",
+      "targetAccount": null,
+      "balanceAfter": 3500000,
+      "date": "2026-12-11T22:45:06.064Z",
+      "userId": "1",
+      "id": "6lAg78SKCdA"
+    },
+    {
+      "accountId": "101",
+      "type": "retiro",
+      "amount": 100000,
+      "description": "Retiro en canal digital BBVA",
+      "targetAccount": null,
+      "balanceAfter": 3400000,
+      "date": "2026-12-12T17:18:58.798Z",
+      "userId": "1",
+      "id": "InLd_NuXvoE"
+    },
+    {
+      "accountId": "101",
+      "type": "deposito",
+      "amount": 1000000,
+      "description": "pago",
+      "targetAccount": null,
+      "balanceAfter": 4400000,
+      "date": "2026-12-12T17:22:58.499Z",
+      "userId": "1",
+      "id": "Wvjg8ow2nEo"
+    },
+    {
+      "accountId": "101",
+      "type": "retiro",
+      "amount": 2000000,
+      "description": "moto",
+      "targetAccount": null,
+      "balanceAfter": 2400000,
+      "date": "2026-12-12T17:24:17.870Z",
+      "userId": "1",
+      "id": "pjB7oeh-kOg"
+    },
+    {
+      "accountId": "101",
+      "type": "deposito",
+      "amount": 100000000,
+      "description": "Depósito en canal digital BBVA",
+      "targetAccount": null,
+      "balanceAfter": 102400000,
+      "date": "2026-12-13T00:44:34.542Z",
+      "userId": 1,
+      "id": "8T9GdnwyHks"
+    },
+    {
+      "accountId": "3MM5rtbTZMk",
+      "type": "deposito",
+      "amount": 1000000000,
+      "description": "Depósito en canal digital BBVA",
+      "targetAccount": null,
+      "balanceAfter": 1000000000,
+      "date": "2026-12-13T00:45:10.972Z",
+      "userId": 1,
+      "id": "PFUePRHEs0Y"
+    },
+    {
+      "accountId": "mzOsJjVie64",
+      "type": "deposito",
+      "amount": 100000000000,
+      "description": "Depósito en canal digital BBVA",
+      "targetAccount": null,
+      "balanceAfter": 100000000000,
+      "date": "2026-12-13T01:15:48.843Z",
+      "userId": "OhyXekl-dHI",
+      "id": "3ZdMpdvPqr0"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

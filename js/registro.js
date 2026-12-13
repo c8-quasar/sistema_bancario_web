@@ -1,59 +1,81 @@
 import { buscarUsuarios, crearUsuario } from "./api.js";
-// NUEVO: importamos la función que calcula la edad
 import { calcularEdad } from "./validaciones.js";
+import { obtenerSesion } from "./sesion.js";
 
-// 1. Tomamos el formulario
+if (obtenerSesion() !== null) {
+  window.location.replace("./dashboard.html");
+}
+
 const formulario = document.getElementById("formRegistro");
 
-// 2. Escuchamos cuando se envía
-formulario.addEventListener("submit", async (evento) => {
-  evento.preventDefault(); // evita que la página se recargue
+formulario?.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
 
-  // 3. Leemos los datos (trim quita espacios sobrantes)
-  const usuario = {
-    nombre: document.getElementById("nombre").value.trim(),
-    documento: document.getElementById("documento").value.trim(),
-    fechaNacimiento: document.getElementById("fechaNacimiento").value,
-    correo: document.getElementById("correo").value.trim().toLowerCase(),
-    telefono: document.getElementById("telefono").value.trim(),
-    password: document.getElementById("password").value
-  };
+  const nombre = document.getElementById("nombre").value.trim();
+  const documento = document.getElementById("documento").value.trim();
+  const fechaNacimiento = document.getElementById("fechaNacimiento").value;
+  const correo = document.getElementById("correo").value.trim().toLowerCase();
+  const telefono = document.getElementById("telefono").value.trim();
+  const direccion = document.getElementById("direccion")?.value.trim() || "Sin dirección registrada";
+  const password = document.getElementById("password").value;
 
-  // NUEVO: 4. Calculamos la edad con la fecha de nacimiento
-  const edad = calcularEdad(usuario.fechaNacimiento);
-
-  // NUEVO: 5. Si la fecha es futura, la edad sale negativa: avisamos
-  if (edad < 0) {
-    Swal.fire("Fecha no válida", "La fecha de nacimiento no puede ser futura.", "error");
-    return; // detiene el registro
+  if (!nombre || !documento || !fechaNacimiento || !correo || !telefono || !password) {
+    Swal.fire("Campos incompletos", "Por favor diligencia todos los campos obligatorios.", "warning");
+    return;
   }
 
-  // NUEVO: 6. Si es menor de 18 años, NO se crea la cuenta
+  const edad = calcularEdad(fechaNacimiento);
+
+  if (Number.isNaN(edad) || edad < 0) {
+    Swal.fire("Fecha no válida", "La fecha de nacimiento no puede ser futura.", "error");
+    return;
+  }
+
   if (edad < 18) {
     Swal.fire({
       title: "Aún no puedes crear tu cuenta",
       text: "Para recibir asesoría, acércate a la oficina más cercana.",
       icon: "info"
     });
-    return; // detiene el registro: no llega a guardar nada
+    return;
   }
 
   try {
-    // 7. Revisamos que no esté repetido
-    const porCorreo = await buscarUsuarios("correo", usuario.correo);
-    const porDocumento = await buscarUsuarios("documento", usuario.documento);
+    // Validación de unicidad contra /users (email y document)
+    const [porCorreo, porDocumento] = await Promise.all([
+      buscarUsuarios("email", correo),
+      buscarUsuarios("document", documento)
+    ]);
 
     if (porCorreo.length > 0 || porDocumento.length > 0) {
       Swal.fire("Usuario existente", "El correo o el documento ya está registrado.", "warning");
       return;
     }
 
-    // 8. Guardamos y avisamos
-    await crearUsuario(usuario);
-    Swal.fire("¡Cuenta creada!", "Tu registro fue exitoso.", "success");
-    formulario.reset(); // limpia los campos
-  } catch (error) {
-    // 9. Si la API está apagada o falla
+    // Objeto con el esquema exacto de db.json ("users")
+    const nuevoUsuario = {
+      name: nombre,
+      email: correo,
+      phone: telefono,
+      address: direccion,
+      document: documento,
+      birthDate: fechaNacimiento,
+      password
+    };
+
+    await crearUsuario(nuevoUsuario);
+    formulario.reset();
+
+    await Swal.fire({
+      title: "¡Cuenta creada!",
+      text: "Tu registro fue exitoso. Ahora inicia sesión.",
+      icon: "success",
+      timer: 1600,
+      showConfirmButton: false
+    });
+
+    window.location.replace("../index.html");
+  } catch {
     Swal.fire("Error", "No pudimos conectar con el servidor.", "error");
   }
 });

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BBVA | Historial de Movimientos</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="../css/historial.css">
+</head>
+<body class="hidden">
+  <div class="dashboard">
+    <!-- Barra superior unificada -->
+    <header class="sidebar">
+      <div class="logo">
+        <h2>BBVA</h2>
+        <span>Banca Digital</span>
+      </div>
+
+      <nav class="menu" aria-label="Navegación principal">
+        <a href="./dashboard.html" class="menu-item">
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
+        </a>
+        <a href="./cuentas.html" class="menu-item">
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Cuentas
+        </a>
+        <a href="./core.html" class="menu-item">
+          <i class="fa-solid fa-right-left" aria-hidden="true"></i> Operaciones
+        </a>
+        <a href="./historial.html" class="menu-item active" aria-current="page">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historial
+        </a>
+        <a href="./perfil.html" class="menu-item">
+          <i class="fa-solid fa-user" aria-hidden="true"></i> Perfil
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btnCerrarSesion" class="clear-button">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <div class="top-header">
+        <div>
+          <h1>Historial de Movimientos</h1>
+          <p>Consulta y filtra todos los ingresos, retiros y transferencias de tus cuentas.</p>
+        </div>
+
+        <div class="user-info">
+          <div class="user-avatar">US</div>
+          <div>
+            <strong>Usuario BBVA</strong>
+            <span>Banca Personas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de resumen -->
+      <section class="summary-cards" aria-label="Resumen financiero">
+        <article class="summary-card">
+          <div class="summary-icon income-icon">
+            <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p>Total Ingresos</p>
+            <h2 id="totalIngresos">$0</h2>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon expense-icon">
+            <i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p>Total Egresos</p>
+            <h2 id="totalGastos">$0</h2>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon movements-icon">
+            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p>Movimientos Registrados</p>
+            <h2 id="totalMovimientos">0</h2>
+          </div>
+        </article>
+      </section>
+
+      <!-- Filtros -->
+      <section class="filters-section">
+        <div class="section-heading">
+          <div>
+            <h2>Filtrar movimientos</h2>
+            <p>Refina tu búsqueda por cuenta, tipo de operación o rango de fechas.</p>
+          </div>
+          <button type="button" id="limpiarFiltros" class="clear-button">Limpiar filtros</button>
+        </div>
+
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="filtroCuenta">Cuenta</label>
+            <select id="filtroCuenta">
+              <option value="">Todas las cuentas</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filtroTipo">Tipo de movimiento</label>
+            <select id="filtroTipo">
+              <option value="">Todos los tipos</option>
+              <option value="deposito">Depósito</option>
+              <option value="retiro">Retiro</option>
+              <option value="transferencia_enviada">Transferencia enviada</option>
+              <option value="transferencia_recibida">Transferencia recibida</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="fechaInicio">Desde</label>
+            <input type="date" id="fechaInicio">
+          </div>
+
+          <div class="filter-group">
+            <label for="fechaFin">Hasta</label>
+            <input type="date" id="fechaFin">
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabla de movimientos -->
+      <section class="transactions-section">
+        <p id="mensajeEstado" class="status-message" aria-live="polite"></p>
+
+        <div class="table-container">
+          <table class="transactions-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Cuenta</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaMovimientos"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-container">
+          <span id="infoPaginacion">Mostrando 0 de 0 movimientos</span>
+          <div class="pagination-buttons">
+            <button type="button" id="paginaAnterior">Anterior</button>
+            <span>Página <span id="paginaActual">1</span></span>
+            <button type="button" id="paginaSiguiente">Siguiente</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../js/guardia.js"></script>
+  <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/historial.js"></script>
+</body>
+</html>

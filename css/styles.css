@@ -1,3 +1,6 @@
+/* ===================================================
+1. VARIABLES DE MARCA BBVA (:root)
+   =================================================== */
 :root {
   --azul-bbva: #072146;
   --azul-claro: #1464a5;
@@ -6,9 +9,15 @@
   --blanco: #ffffff;
   --borde: #e1e7ee;
   --sombra: 0 6px 20px rgb(7 33 70 / 8%);
+  --degradado-azul: linear-gradient(135deg, #22b8b3 0%, #0396b8 38%, #043e7d 72%, #041e42 100%);
 }
 
-* {
+/* ===================================================
+2. RESET Y ESTILOS BASE
+   =================================================== */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -21,46 +30,211 @@ body {
   line-height: 1.5;
 }
 
-.encabezado {
-  min-height: 68px;
-  padding: 12px clamp(20px, 6vw, 80px);
+/* Fondo con degradado BBVA para Login (index.html) y Registro (registro.html) */
+body:not(:has(.bbva-topbar)) {
+  background: var(--degradado-azul);
+  background-attachment: fixed;
+}
+
+body:not(:has(.bbva-topbar)) .tarjeta {
+  border: 1px solid rgb(255 255 255 / 22%);
+  box-shadow: 0 18px 40px rgb(4 30 66 / 42%);
+}
+
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
+/* ===================================================
+3. LOGIN (index.html) Y REGISTRO (pages/registro.html)
+   =================================================== */
+.marca {
+  color: var(--azul-bbva);
+  letter-spacing: 0.04em;
+}
+
+.campo {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #bdc8d5;
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.campo:focus {
+  border-color: var(--azul-claro);
+  box-shadow: 0 0 0 3px rgb(20 100 165 / 18%);
+}
+
+.campo[readonly],
+.campo:disabled {
+  background: #e9eef4;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.boton {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--azul-claro);
+  color: var(--blanco);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.boton:hover {
+  background: var(--azul-bbva);
+  transform: translateY(-1px);
+}
+
+/* ===================================================
+4. NAVBAR UNIFICADO + MENÚ DESPLEGABLE RESPONSIVE
+   =================================================== */
+.bbva-topbar {
+  background-color: #072146;
+  color: #ffffff;
+  width: 100%;
+  box-shadow: 0 2px 10px rgba(7, 33, 70, 0.25);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bbva-topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.85rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  background: var(--azul-bbva);
-  box-shadow: 0 2px 8px rgb(7 33 70 / 18%);
+  gap: 1.5rem;
 }
 
-.logo {
-  color: var(--blanco);
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-}
-
-.menu {
+.bbva-topbar-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
 }
 
-.menu a {
-  padding: 9px 14px;
-  border-radius: 8px;
-  color: var(--blanco);
-  font-size: 15px;
+.bbva-brand {
+  display: flex;
+  flex-direction: column;
   text-decoration: none;
-  transition: background-color 160ms ease;
+  color: #ffffff;
+  line-height: 1.1;
 }
 
-.menu a:hover,
-.menu a:focus-visible,
-.menu a[aria-current="page"] {
-  background: var(--azul-claro);
+.bbva-brand-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
+.bbva-brand-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 2px;
+}
+
+.bbva-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.bbva-menu-toggle:hover {
+  background-color: #1464a5;
+  transform: none;
+}
+
+.bbva-menu-collapse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 1.5rem;
+}
+
+.bbva-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 auto;
+}
+
+.bbva-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bbva-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.bbva-nav-link.activo {
+  background-color: #1464a5;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.bbva-topbar-actions {
+  display: flex;
+  align-items: center;
+  padding-left: 1.25rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.bbva-btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #eaf2fb;
+  color: #004481;
+  border: none;
+  border-radius: 10px;
+  padding: 0.58rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.bbva-btn-logout:hover {
+  background-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ===================================================
+5. CONTENEDOR PRINCIPAL Y TARJETAS
+   =================================================== */
 .contenido {
   width: min(90%, 1050px);
   margin: 36px auto 56px;
@@ -106,7 +280,7 @@ body {
   min-height: 138px;
   padding: 20px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #0b315d, #1464a5);
+  background: var(--degradado-azul);
   color: var(--blanco);
 }
 
@@ -116,7 +290,7 @@ body {
 }
 
 .tarjeta-producto.credito {
-  background: linear-gradient(135deg, #072146, #304c73);
+  background: var(--degradado-azul);
 }
 
 .numero-tarjeta {
@@ -133,6 +307,32 @@ body {
   font-weight: 700;
 }
 
+.contenedor-tarjeta-demo {
+  margin: 1.25rem 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.contenedor-tarjeta-demo img {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(7, 33, 70, 0.18);
+  transition: transform 0.25s ease;
+}
+
+.contenedor-tarjeta-demo img:hover {
+  transform: translateY(-3px);
+}
+
+/* ===================================================
+6. LISTAS DE MOVIMIENTOS Y CUENTAS
+   =================================================== */
 #lista-movimientos,
 #lista-cuentas {
   margin: 0;
@@ -229,6 +429,9 @@ button.boton-secundario:hover {
   color: var(--azul-bbva);
 }
 
+/* ===================================================
+7. OPERACIONES, SELECTORES Y FORMULARIOS INTERNOS
+   =================================================== */
 .resumen-cuenta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -264,31 +467,6 @@ button.boton-secundario:hover {
   color: #b42318;
 }
 
-.campos-transferencia {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 18px 0;
-}
-
-.campos-destino-externo {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.campos-transferencia label {
-  display: grid;
-  gap: 7px;
-  color: var(--texto);
-  font-weight: 700;
-}
-
 .apertura-cuenta {
   display: flex;
   align-items: flex-end;
@@ -312,25 +490,9 @@ button.boton-secundario:hover {
   font: inherit;
 }
 
-.campos-transferencia select,
-.campos-transferencia input {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 11px;
-  border: 1px solid #bdc8d5;
-  border-radius: 8px;
-  background: var(--blanco);
-  color: var(--texto);
-  font: inherit;
-  font-weight: 400;
-}
-
-button:disabled {
-  background: #98a6b7;
-  cursor: not-allowed;
-  transform: none;
-}
-
+/* ===================================================
+8. BOTONES GENERALES Y ACCESIBILIDAD
+   =================================================== */
 button {
   padding: 10px 16px;
   border: 0;
@@ -347,6 +509,12 @@ button:hover {
   transform: translateY(-1px);
 }
 
+button:disabled {
+  background: #98a6b7;
+  cursor: not-allowed;
+  transform: none;
+}
+
 button:disabled:hover {
   background: #98a6b7;
   transform: none;
@@ -358,20 +526,64 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+/* ===================================================
+9. MEDIA QUERIES (RESPONSIVE)
+   =================================================== */
+@media (max-width: 860px) {
+  .bbva-topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.9rem 1.25rem;
+    gap: 0;
+  }
+
+  .bbva-topbar-header {
+    width: 100%;
+  }
+
+  .bbva-menu-toggle {
+    display: inline-flex;
+  }
+
+  .bbva-menu-collapse {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    margin-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .bbva-menu-collapse.abierto {
+    display: flex;
+  }
+
+  .bbva-nav {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    gap: 0.4rem;
+  }
+
+  .bbva-nav-link {
+    width: 100%;
+    padding: 0.7rem 1rem;
+  }
+
+  .bbva-topbar-actions {
+    border-left: none;
+    padding-left: 0;
+    padding-top: 0.4rem;
+  }
+
+  .bbva-btn-logout {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 600px) {
-  .encabezado {
-    padding: 12px 5%;
-    flex-wrap: wrap;
-  }
-
-  .menu {
-    gap: 2px;
-  }
-
-  .menu a {
-    padding: 8px 10px;
-  }
-
   .contenido {
     width: 90%;
     margin-top: 26px;
@@ -381,29 +593,14 @@ a:focus-visible {
     padding: 20px;
   }
 
-  #lista-cuentas li {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
+  #lista-cuentas li,
   #lista-movimientos li.movimiento-item {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .resumen-cuenta {
-    grid-template-columns: 1fr;
-  }
-
+  .resumen-cuenta,
   .tarjetas-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .campos-transferencia {
-    grid-template-columns: 1fr;
-  }
-
-  .campos-destino-externo {
     grid-template-columns: 1fr;
   }
 }
