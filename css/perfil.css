@@ -1,7 +1,14 @@
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+.hidden,
+[hidden] {
+    display: none !important;
 }
 
 body {
@@ -282,5 +289,4 @@ body {
     .form-actions button {
         width: 100%;
     }
-
 }

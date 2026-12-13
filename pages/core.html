@@ -1,235 +1,237 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BBVA | Operaciones Financieras (Simulador Académico)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBVA | Operaciones</title>
+  <link rel="stylesheet" href="../css/styles.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             bbva: {
-              core: '#072146',
-              medium: '#004481',
-              cyan: '#1464A5',
+              navy: '#072146',
+              core: '#004481',
+              medium: '#1464A5',
               aqua: '#2DCCCD',
               bg: '#F4F4F4',
+              text: '#121212',
+              muted: '#666666',
               success: '#277A3E',
               danger: '#DA3851'
             }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif']
           }
         }
       }
     }
   </script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="bg-bbva-bg text-slate-800 font-sans min-h-screen flex flex-col">
-  <header class="bg-bbva-core text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl font-bold tracking-wider">BBVA</span>
-        <span class="text-xs bg-bbva-cyan/40 border border-bbva-aqua/40 text-bbva-aqua px-2.5 py-0.5 rounded-full">
-          Banca Digital
-        </span>
+<body class="bg-bbva-bg text-bbva-text min-h-screen flex flex-col font-sans">
+
+  <header class="bbva-topbar">
+    <div class="bbva-topbar-inner">
+      <div class="bbva-topbar-header">
+        <a class="bbva-brand" href="./dashboard.html">
+          <span class="bbva-brand-title">BBVA</span>
+          <span class="bbva-brand-sub">Banca Digital</span>
+        </a>
+
+        <button
+          type="button"
+          id="btnMenuHamburguesa"
+          class="bbva-menu-toggle"
+          aria-expanded="false"
+          aria-controls="bbvaMenuCollapse"
+          aria-label="Abrir menú de navegación"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+          </svg>
+        </button>
       </div>
 
-      <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-2 sm:gap-5 text-sm font-medium">
-        <a href="dashboard.html" class="hover:text-bbva-aqua transition-colors px-2 py-1">Inicio</a>
-        <a href="accounts.html" class="hover:text-bbva-aqua transition-colors px-2 py-1">Cuentas</a>
-        <a href="operations.html" aria-current="page" class="text-bbva-aqua border-b-2 border-bbva-aqua px-2 py-1 font-semibold">
-          Operaciones
-        </a>
-        <a href="history.html" class="hover:text-bbva-aqua transition-colors px-2 py-1">Historial</a>
-        <a href="profile.html" class="hover:text-bbva-aqua transition-colors px-2 py-1">Perfil</a>
-        <button id="btnLogout" type="button" class="bg-bbva-danger hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer">
-          Cerrar sesión
-        </button>
-      </nav>
+      <div class="bbva-menu-collapse" id="bbvaMenuCollapse">
+        <nav class="bbva-nav" aria-label="Navegación principal">
+          <a href="./dashboard.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Inicio</span>
+          </a>
+          <a href="./cuentas.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+            </svg>
+            <span>Cuentas</span>
+          </a>
+          <a href="./core.html" class="bbva-nav-link activo" aria-current="page">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+            </svg>
+            <span>Operaciones</span>
+          </a>
+          <a href="./historial.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+            <span>Historial</span>
+          </a>
+          <a href="./perfil.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Perfil</span>
+          </a>
+        </nav>
+
+        <div class="bbva-topbar-actions">
+          <button type="button" id="btnCerrarSesion" class="bbva-btn-logout">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+            </svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Contenido Principal -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
-    <section class="mb-6">
-      <h1 class="text-2xl sm:text-3xl font-bold text-bbva-core">Operaciones y Transferencias</h1>
-      <p class="text-slate-600 text-sm mt-1">Gestiona tus depósitos, retiros y envíos de dinero de forma segura e inmediata.</p>
-    </section>
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+    <div class="mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold text-bbva-navy">Operaciones Bancarias</h1>
+      <p class="text-bbva-muted text-sm mt-1">Realiza depósitos, retiros y transferencias entre cuentas propias o a terceros de forma inmediata.</p>
+    </div>
 
-    <!-- Selector de Tipo de Operación (Tabs) -->
-    <section aria-label="Tipo de operación" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
-      <button type="button" data-op="deposit" class="op-tab active bg-bbva-medium text-white py-3 px-3 rounded-lg text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
-        Depositar
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6" role="tablist">
+      <button type="button" data-op="deposit" class="op-tab active bg-bbva-medium text-white py-3 px-4 rounded-xl font-semibold text-sm shadow-sm transition text-center">
+        Depósito
       </button>
-      <button type="button" data-op="withdrawal" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-        Retirar
+      <button type="button" data-op="withdrawal" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-4 rounded-xl font-semibold text-sm transition text-center">
+        Retiro
       </button>
-      <button type="button" data-op="transfer_own" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+      <button type="button" data-op="transfer_own" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-4 rounded-xl font-semibold text-sm transition text-center">
         Entre mis cuentas
       </button>
-      <button type="button" data-op="transfer_third" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+      <button type="button" data-op="transfer_third" class="op-tab bg-white text-bbva-core border border-slate-200 hover:border-bbva-medium py-3 px-4 rounded-xl font-semibold text-sm transition text-center">
         A terceros BBVA
       </button>
-    </section>
+    </div>
 
-    <!-- Formulario de Operación -->
-    <section id="operationCard" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 animate__animated animate__fadeIn">
-      <h2 id="formTitle" class="text-xl font-bold text-bbva-core mb-1">Depósito a cuenta propia</h2>
-      <p id="formSubtitle" class="text-xs text-slate-500 mb-6">Ingresa dinero directamente a una de tus cuentas BBVA activas.</p>
+    <section id="operationCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <h2 id="formTitle" class="text-xl font-bold text-bbva-navy">Depósito a cuenta propia</h2>
+        <p id="formSubtitle" class="text-xs text-bbva-muted mt-1">Ingresa dinero directamente a una de tus cuentas BBVA activas.</p>
+      </div>
 
       <form id="operationForm" class="space-y-5" novalidate>
-        <!-- Cuenta Origen -->
         <div>
-          <label for="sourceAccount" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            <span id="sourceAccountLabel">Cuenta destino del depósito</span>
+          <label id="sourceAccountLabel" for="sourceAccount" class="block text-sm font-semibold text-bbva-navy mb-1.5">
+            Cuenta destino del depósito
           </label>
-          <select id="sourceAccount" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bbva-cyan bg-white">
+          <select id="sourceAccount" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition">
             <option value="">Cargando tus cuentas...</option>
           </select>
-          <p id="sourceBalanceHint" class="text-xs text-bbva-cyan font-medium mt-1"></p>
+          <p id="sourceBalanceHint" class="text-xs text-bbva-medium font-medium mt-1"></p>
         </div>
 
-        <!-- Grupo: Cuenta Destino Propia (Solo visible en transfer_own) -->
         <div id="ownTargetGroup" class="hidden">
-          <label for="targetOwnAccount" class="block text-sm font-semibold text-slate-700 mb-1.5">
+          <label for="targetOwnAccount" class="block text-sm font-semibold text-bbva-navy mb-1.5">
             Cuenta destino (propia)
           </label>
-          <select id="targetOwnAccount" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bbva-cyan bg-white">
-            <option value="">Selecciona cuenta destino</option>
+          <select id="targetOwnAccount" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition">
+            <option value="">Selecciona la cuenta destino</option>
           </select>
         </div>
 
-        <!-- Grupo: Cuenta Destino Terceros (Solo visible en transfer_third) -->
         <div id="thirdTargetGroup" class="hidden">
-          <label for="targetThirdNumber" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Número de cuenta destino (10 dígitos)
+          <label for="targetThirdNumber" class="block text-sm font-semibold text-bbva-navy mb-1.5">
+            Número de cuenta destino BBVA
           </label>
-          <input
-            type="text"
-            id="targetThirdNumber"
-            maxlength="10"
-            inputmode="numeric"
-            placeholder="Ej: 4001234567"
-            class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bbva-cyan"
-          >
-          <p class="text-xs text-slate-500 mt-1">Validaremos el titular de la cuenta antes de confirmar la transferencia.</p>
+          <input type="text" id="targetThirdNumber" placeholder="Ej: **** **** 2222 o 2222" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition" />
+          <p class="text-xs text-bbva-muted mt-1">Ingresa el número de cuenta del destinatario BBVA o sus últimos 4 dígitos.</p>
         </div>
 
-        <!-- Monto -->
         <div>
-          <label for="amount" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Monto de la operación (COP)
+          <label for="amount" class="block text-sm font-semibold text-bbva-navy mb-1.5">
+            Monto (COP)
           </label>
           <div class="relative">
-            <span class="absolute left-3.5 top-2.5 text-slate-500 font-semibold text-sm">$</span>
-            <input
-              type="number"
-              id="amount"
-              min="1"
-              step="any"
-              required
-              placeholder="0"
-              class="w-full border border-slate-300 rounded-lg pl-8 pr-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-bbva-cyan"
-            >
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">$</span>
+            <input type="number" id="amount" min="1" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-4 py-3 text-lg font-bold text-bbva-navy focus:border-bbva-medium focus:bg-white focus:outline-none transition" />
           </div>
         </div>
 
-        <!-- Concepto / Descripción -->
         <div>
-          <label for="description" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            Concepto o descripción (opcional)
+          <label for="description" class="block text-sm font-semibold text-bbva-navy mb-1.5">
+            Concepto o descripción <span class="text-slate-400 font-normal">(opcional)</span>
           </label>
-          <input
-            type="text"
-            id="description"
-            maxlength="60"
-            placeholder="Ej: Pago arriendo, Ahorro mensual..."
-            class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bbva-cyan"
-          >
+          <input type="text" id="description" maxlength="80" placeholder="Ej: Ahorro mensual, Pago de servicios..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition" />
         </div>
 
-        <!-- Botón Ejecutar -->
-        <div class="pt-2">
-          <button
-            type="submit"
-            id="btnSubmitOperation"
-            class="w-full sm:w-auto bg-bbva-medium hover:bg-bbva-core text-white font-semibold text-sm px-6 py-3 rounded-lg shadow transition-colors cursor-pointer disabled:opacity-50"
-          >
+        <div class="pt-3">
+          <button type="submit" id="btnSubmitOperation" class="w-full bg-bbva-core hover:bg-bbva-navy text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition duration-200 cursor-pointer">
             Continuar y verificar
           </button>
         </div>
       </form>
     </section>
 
-    <!-- Comprobante Digital BBVA (Oculto hasta completar operación) -->
-    <section id="receiptSection" class="hidden bg-white rounded-xl shadow-md border-t-4 border-bbva-success p-6 sm:p-8 animate__animated animate__zoomIn">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+    <section id="receiptSection" class="hidden bg-white rounded-2xl shadow-md border-t-4 border-bbva-success p-6 md:p-8 mt-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-green-100 text-bbva-success flex items-center justify-center font-bold text-xl">✓</div>
         <div>
-          <span class="inline-block bg-green-100 text-bbva-success text-xs font-bold px-2.5 py-1 rounded-full mb-1">
-            ✓ Operación Exitosa
-          </span>
-          <h2 class="text-xl font-bold text-bbva-core">Comprobante Digital BBVA</h2>
+          <h3 class="text-lg font-bold text-bbva-navy">Operación realizada con éxito</h3>
+          <p class="text-xs text-bbva-muted">Comprobante digital BBVA</p>
         </div>
-        <span class="text-xl font-bold text-bbva-core">BBVA</span>
       </div>
 
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 text-sm mb-6">
-        <div>
-          <dt class="text-slate-500 text-xs">Tipo de movimiento</dt>
-          <dd id="recType" class="font-semibold text-slate-800">-</dd>
+      <div class="bg-slate-50 rounded-xl p-4 space-y-2.5 text-sm border border-slate-200">
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Tipo de operación:</span>
+          <span id="recType" class="font-semibold text-bbva-navy"></span>
         </div>
-        <div>
-          <dt class="text-slate-500 text-xs">Fecha y hora</dt>
-          <dd id="recDate" class="font-semibold text-slate-800">-</dd>
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Fecha y hora:</span>
+          <span id="recDate" class="font-medium"></span>
         </div>
-        <div>
-          <dt class="text-slate-500 text-xs">Cuenta origen / principal</dt>
-          <dd id="recSource" class="font-semibold text-slate-800">-</dd>
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Cuenta origen / afectada:</span>
+          <span id="recSource" class="font-medium"></span>
         </div>
-        <div id="recTargetWrap">
-          <dt class="text-slate-500 text-xs">Cuenta destino</dt>
-          <dd id="recTarget" class="font-semibold text-slate-800">-</dd>
+        <div id="recTargetWrap" class="flex justify-between hidden">
+          <span class="text-bbva-muted">Cuenta destino:</span>
+          <span id="recTarget" class="font-medium"></span>
         </div>
-        <div>
-          <dt class="text-slate-500 text-xs">Monto operado</dt>
-          <dd id="recAmount" class="text-lg font-bold text-bbva-core">-</dd>
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Monto operado:</span>
+          <span id="recAmount" class="font-bold text-base text-bbva-core"></span>
         </div>
-        <div>
-          <dt class="text-slate-500 text-xs">Nuevo saldo disponible</dt>
-          <dd id="recNewBalance" class="font-semibold text-bbva-success">-</dd>
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Nuevo saldo disponible:</span>
+          <span id="recNewBalance" class="font-bold text-bbva-success"></span>
         </div>
-        <div class="sm:col-span-2">
-          <dt class="text-slate-500 text-xs">Concepto</dt>
-          <dd id="recDesc" class="font-medium text-slate-700">-</dd>
+        <div class="flex justify-between">
+          <span class="text-bbva-muted">Concepto:</span>
+          <span id="recDesc" class="font-medium text-right max-w-xs"></span>
         </div>
-      </dl>
+      </div>
 
-      <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
-        <button id="btnNewOperation" type="button" class="bg-bbva-medium hover:bg-bbva-core text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors cursor-pointer">
+      <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <button type="button" id="btnNewOperation" class="flex-1 bg-bbva-medium hover:bg-bbva-core text-white font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer">
           Realizar otra operación
         </button>
-        <a href="history.html" class="bg-slate-100 hover:bg-slate-200 text-bbva-core text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors">
-          Ver historial de movimientos
+        <a href="./historial.html" class="flex-1 text-center bg-slate-100 hover:bg-slate-200 text-bbva-navy font-semibold py-2.5 px-4 rounded-xl transition">
+          Ver en Historial
         </a>
       </div>
     </section>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 text-center text-xs text-slate-500 py-4 mt-10">
-    BBVA Simulador Académico · Proyecto de Formación · Todos los datos son ficticios.
-  </footer>
-
-  <!-- Módulo JS -->
+  <script type="module" src="../js/guardia.js"></script>
+  <script type="module" src="../js/logout.js"></script>
   <script type="module" src="../js/operations.js"></script>
 </body>
 </html>

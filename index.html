@@ -11,20 +11,22 @@
     <link rel="stylesheet" href="./css/styles.css">
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-4">
-    <main class="w-full max-w-md bg-white p-8 rounded-lg shadow-lg animate__animated animate__fadeInUp">
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <main class="w-full max-w-md bg-white p-8 rounded-b-lg shadow-lg animate__animated animate__fadeInUp">
         <h1 class="marca text-3xl font-bold">BBVA</h1>
         <h2 class="text-xl mt-2">Inicia sesión</h2>
-        <p class="text-sm text-gray-600 mb-4">Prototipo académico. Usa datos ficticios.</p>
+        <p class="text-sm text-gray-600 mb-4">Accede a tu banca digital simulada.</p>
 
-        <!-- Este formulario es el que "tiembla" si los datos son incorrectos -->
         <form id="formLogin" class="space-y-3">
-            <label class="block">Correo
-                <input id="correo" type="email" class="campo" required>
-            </label>
-            <label class="block">Contraseña
-                <input id="password" type="password" class="campo" required>
-            </label>
+            <div>
+                <label for="correo" class="block text-sm font-medium mb-1">Correo</label>
+                <input id="correo" name="correo" type="email" class="campo" autocomplete="email" required>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium mb-1">Contraseña</label>
+                <input id="password" name="password" type="password" class="campo" autocomplete="current-password" required>
+            </div>
             <button type="submit" class="boton">Entrar</button>
         </form>
 

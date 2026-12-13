@@ -1,3 +1,12 @@
+import { protegerRuta } from "./sesion.js";
+import {
+  cargarCuentasUsuario,
+  cuentaSeleccionadaId,
+  seleccionarCuenta
+} from "./datos.js";
+
+const sesion = protegerRuta();
+
 const formatoPesos = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",
@@ -11,6 +20,12 @@ const tipoCuenta = document.querySelector("#tipo-cuenta");
 const estadoCuenta = document.querySelector("#estado-cuenta");
 const saldoCuenta = document.querySelector("#saldo-cuenta");
 const listaMovimientos = document.querySelector("#lista-movimientos");
+const nombreUsuario = document.querySelector("#nombre-usuario");
+const imagenTarjetaCuenta = document.querySelector("#imagen-tarjeta-cuenta");
+
+if (sesion && nombreUsuario) {
+  nombreUsuario.textContent = sesion.nombre;
+}
 
 function fechaLegible(fecha) {
   return new Intl.DateTimeFormat("es-CO", {
@@ -21,7 +36,20 @@ function fechaLegible(fecha) {
   }).format(new Date(`${fecha}T00:00:00Z`));
 }
 
+function actualizarImagenTarjeta(cuenta) {
+  if (!imagenTarjetaCuenta || !cuenta) return;
+
+  const esCorriente = String(cuenta.tipo).toLowerCase() === "corriente";
+  imagenTarjetaCuenta.src = esCorriente
+    ? "../img/credito.jpeg"
+    : "../img/debito.jpeg";
+  imagenTarjetaCuenta.alt = esCorriente
+    ? "Tarjeta de crédito de demostración académica BBVA"
+    : "Tarjeta de débito de demostración académica BBVA";
+}
+
 function mostrarMovimientos(cuenta) {
+  if (!listaMovimientos) return;
   listaMovimientos.replaceChildren();
 
   if (!cuenta.movimientos || cuenta.movimientos.length === 0) {
@@ -53,42 +81,43 @@ function mostrarMovimientos(cuenta) {
   });
 }
 
-function mostrarDashboard() {
-  const cuentas = BBVA.leerCuentas();
-  const total = cuentas.reduce((suma, cuenta) => suma + cuenta.saldo, 0);
-  saldoTotal.textContent = formatoPesos.format(total);
+async function mostrarDashboard() {
+  if (!selectorCuenta) return;
 
-  const idSeleccionado = BBVA.cuentaSeleccionadaId(cuentas);
+  const cuentas = await cargarCuentasUsuario();
+  const total = cuentas.reduce((suma, cuenta) => suma + cuenta.saldo, 0);
+  if (saldoTotal) {
+    saldoTotal.textContent = formatoPesos.format(total);
+  }
+
+  const idSeleccionado = cuentaSeleccionadaId(cuentas);
   selectorCuenta.replaceChildren();
 
   cuentas.forEach((cuenta) => {
     const opcion = document.createElement("option");
-    opcion.value = cuenta.id;
+    opcion.value = String(cuenta.id);
     opcion.textContent = `${cuenta.tipo} ···· ${cuenta.numero.slice(-4)} · ${cuenta.estado}`;
-    opcion.selected = cuenta.id === idSeleccionado;
+    opcion.selected = String(cuenta.id) === String(idSeleccionado);
     selectorCuenta.appendChild(opcion);
   });
 
-  const cuenta = cuentas.find((item) => item.id === idSeleccionado) || cuentas[0];
+  const cuenta = cuentas.find((item) => String(item.id) === String(idSeleccionado)) || cuentas[0];
   if (!cuenta) return;
 
-  BBVA.seleccionarCuenta(cuenta.id);
-  numeroCuenta.textContent = cuenta.numero;
-  tipoCuenta.textContent = cuenta.tipo;
-  estadoCuenta.textContent = cuenta.estado;
-  saldoCuenta.textContent = formatoPesos.format(cuenta.saldo);
+  seleccionarCuenta(cuenta.id);
+  actualizarImagenTarjeta(cuenta);
+  if (numeroCuenta) numeroCuenta.textContent = cuenta.numero;
+  if (tipoCuenta) tipoCuenta.textContent = cuenta.tipo;
+  if (estadoCuenta) estadoCuenta.textContent = cuenta.estado;
+  if (saldoCuenta) saldoCuenta.textContent = formatoPesos.format(cuenta.saldo);
   mostrarMovimientos(cuenta);
 }
 
-selectorCuenta.addEventListener("change", () => {
-  BBVA.seleccionarCuenta(selectorCuenta.value);
+selectorCuenta?.addEventListener("change", async () => {
+  seleccionarCuenta(selectorCuenta.value);
+  await mostrarDashboard();
+});
+
+if (sesion !== null) {
   mostrarDashboard();
-});
-
-window.addEventListener("storage", (evento) => {
-  if (evento.key === BBVA.claveCuentas || evento.key === BBVA.claveSeleccionada) {
-    mostrarDashboard();
-  }
-});
-
-mostrarDashboard();
+}
