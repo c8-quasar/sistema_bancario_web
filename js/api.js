@@ -132,3 +132,26 @@ export async function registrarTransaccion(nuevaTransaccion) {
     body: JSON.stringify(nuevaTransaccion)
   });
 }
+
+/* ===================================================
+   AUTENTICACIÓN Y ALIAS DE COMPATIBILIDAD
+   =================================================== */
+export async function iniciarSesion(correo, clave) {
+  const correoLimpio = String(correo || "").trim().toLowerCase();
+  const claveLimpia = String(clave || "").trim();
+  const usuarios = await obtenerUsuarios();
+
+  return (
+    usuarios.find((u) => {
+      const emailUsuario = String(u.correo || u.email || "").trim().toLowerCase();
+      const passUsuario = String(u.clave || u.password || u.contrasena || "").trim();
+      return emailUsuario === correoLimpio && passUsuario === claveLimpia;
+    }) || null
+  );
+}
+
+export const registrarUsuario = crearUsuario;
+export const buscarUsuarios = obtenerUsuarios;
+export const obtenerCuentas = obtenerTodasLasCuentas;
+export const obtenerMovimientos = obtenerTodasLasTransacciones;
+export const registrarMovimiento = registrarTransaccion;
