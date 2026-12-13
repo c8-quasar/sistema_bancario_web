@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta | Prototipo BBVA</title>
+    <!-- Librerías: Tailwind, Animate.css y SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Nuestros estilos -->
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md bg-amber-100 border border-amber-300 text-amber-900 text-xs text-center py-2 px-3 rounded-t-lg font-medium">
+        ⚠️ Prototipo académico. Usa datos ficticios. Sitio no oficial de BBVA.
+    </div>
+
+    <main class="w-full max-w-md bg-white p-8 rounded-b-lg shadow-lg animate__animated animate__fadeInUp">
+        <h1 class="marca text-3xl font-bold">BBVA</h1>
+        <h2 class="text-xl mt-2">Crea tu cuenta</h2>
+        <p class="text-sm text-gray-600 mb-4">Completa tus datos para abrir tu banca digital simulada.</p>
+
+        <form id="formRegistro" class="space-y-3">
+            <div>
+                <label for="nombre" class="block text-sm font-medium mb-1">Nombre completo</label>
+                <input id="nombre" name="nombre" type="text" class="campo" autocomplete="name" required>
+            </div>
+            <div>
+                <label for="documento" class="block text-sm font-medium mb-1">Documento</label>
+                <input id="documento" name="documento" type="text" inputmode="numeric" class="campo" pattern="[0-9]{6,12}" title="De 6 a 12 números" required>
+            </div>
+            <div>
+                <label for="fechaNacimiento" class="block text-sm font-medium mb-1">Fecha de nacimiento</label>
+                <input id="fechaNacimiento" name="fechaNacimiento" type="date" class="campo" required>
+            </div>
+            <div>
+                <label for="correo" class="block text-sm font-medium mb-1">Correo</label>
+                <input id="correo" name="correo" type="email" class="campo" autocomplete="email" required>
+            </div>
+            <div>
+                <label for="telefono" class="block text-sm font-medium mb-1">Teléfono</label>
+                <input id="telefono" name="telefono" type="tel" inputmode="numeric" class="campo" pattern="[0-9]{10}" title="10 números" required>
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium mb-1">Contraseña</label>
+                <input id="password" name="password" type="password" class="campo" minlength="6" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="boton">Registrarme</button>
+        </form>
+
+        <p class="text-sm mt-4">
+            ¿Ya tienes cuenta?
+            <a href="../index.html" class="marca font-semibold underline">Inicia sesión</a>
+        </p>
+    </main>
+
+    <!-- type="module" permite usar import y export -->
+    <script type="module" src="../js/registro.js"></script>
+</body>
+
+</html>

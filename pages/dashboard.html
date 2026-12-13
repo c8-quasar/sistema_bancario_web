@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBVA | Inicio</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="hidden">
+  <header class="bbva-topbar">
+    <div class="bbva-topbar-inner">
+      <div class="bbva-topbar-header">
+        <a class="bbva-brand" href="./dashboard.html">
+          <span class="bbva-brand-title">BBVA</span>
+          <span class="bbva-brand-sub">Banca Digital</span>
+        </a>
+
+        <button
+          type="button"
+          id="btnMenuHamburguesa"
+          class="bbva-menu-toggle"
+          aria-expanded="false"
+          aria-controls="bbvaMenuCollapse"
+          aria-label="Abrir menú de navegación"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bbva-menu-collapse" id="bbvaMenuCollapse">
+        <nav class="bbva-nav" aria-label="Navegación principal">
+          <a href="./dashboard.html" class="bbva-nav-link activo" aria-current="page">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Inicio</span>
+          </a>
+          <a href="./cuentas.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+            </svg>
+            <span>Cuentas</span>
+          </a>
+          <a href="./core.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
+            </svg>
+            <span>Operaciones</span>
+          </a>
+          <a href="./historial.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+            <span>Historial</span>
+          </a>
+          <a href="./perfil.html" class="bbva-nav-link">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Perfil</span>
+          </a>
+        </nav>
+
+        <div class="bbva-topbar-actions">
+          <button type="button" id="btnCerrarSesion" class="bbva-btn-logout">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+            </svg>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <h1>Hola, <span id="nombre-usuario">Usuario</span></h1>
+    <p>Consulta el resumen de tus productos y tus últimos movimientos.</p>
+
+    <section class="tarjeta">
+      <div class="resumen-superior">
+        <div>
+          <p class="etiqueta">Saldo total consolidado</p>
+          <h2 id="saldo-total">$0</h2>
+        </div>
+
+        <label for="selector-cuenta">
+          Cuenta activa
+          <select id="selector-cuenta"></select>
+        </label>
+      </div>
+
+      <figure class="contenedor-tarjeta-demo">
+        <img
+          id="imagen-tarjeta-cuenta"
+          src="../img/debito.jpeg"
+          alt="Tarjeta de débito de demostración académica BBVA"
+          width="360"
+        >
+      </figure>
+
+      <div class="detalle-cuenta">
+        <p><strong>Número:</strong> <span id="numero-cuenta">-</span></p>
+        <p><strong>Tipo:</strong> <span id="tipo-cuenta">-</span></p>
+        <p><strong>Estado:</strong> <span id="estado-cuenta">-</span></p>
+        <p><strong>Saldo disponible:</strong> <span id="saldo-cuenta">$0</span></p>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Últimos movimientos</h2>
+      <ul id="lista-movimientos"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="../js/guardia.js"></script>
+  <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/dashboard.js"></script>
+</body>
+</html>

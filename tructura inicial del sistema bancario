@@ -1,0 +1,15 @@
+ .gitignore                 |    8 [32m+[m
+ css/historial.css          |    0
+ css/perfil.css             |    0
+ db.json                    |  205 [32m+++++++++++++++[m
+ html/historial.html        |    0
+ html/perfil.html           |    0
+ js/historial.js            |    0
+ js/perfil.js               |    0
+ package-lock.json          | 1520 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ package.json               |  132 [32m++++++++++[m
+ services/api.js            |   56 [32m+++++[m
+ services/config.js         |    3 [32m+[m
+ services/package-lock.json | 1523 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ services/package.json      |   16 [32m++[m
+ 14 files changed, 3463 insertions(+)
