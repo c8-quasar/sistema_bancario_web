@@ -50,6 +50,18 @@ export async function obtenerUsuarios() {
   return await peticionJson("/users");
 }
 
+export async function buscarUsuarios(campo, valor) {
+  const usuarios = await obtenerUsuarios();
+  if (!campo || valor === undefined || valor === null) {
+    return usuarios;
+  }
+
+  const valorBuscado = String(valor).trim().toLowerCase();
+  return usuarios.filter(
+    (u) => String(u[campo] ?? "").trim().toLowerCase() === valorBuscado
+  );
+}
+
 export async function buscarUsuarioPorId(id) {
   return await peticionJson(`/users/${encodeURIComponent(normalizarId(id))}`);
 }
@@ -175,7 +187,6 @@ export async function iniciarSesion(correo, clave) {
 
 export const crearCuentaApi = crearCuenta;
 export const registrarUsuario = crearUsuario;
-export const buscarUsuarios = obtenerUsuarios;
 export const obtenerCuentas = obtenerTodasLasCuentas;
 export const obtenerMovimientos = obtenerTodasLasTransacciones;
 export const registrarMovimiento = registrarTransaccion;
