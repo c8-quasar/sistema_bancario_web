@@ -39,7 +39,6 @@ async function peticionJson(ruta, opciones = {}, timeoutMs = 45000) {
   }
 }
 
-// Normaliza IDs numéricos o en texto para evitar fallos de comparación estricta
 export function normalizarId(id) {
   return String(id ?? "").trim();
 }
@@ -88,9 +87,10 @@ export async function obtenerTodasLasCuentas() {
 export async function obtenerCuentasPorUsuario(usuarioId) {
   const idBuscado = normalizarId(usuarioId);
   const cuentas = await obtenerTodasLasCuentas();
-  return cuentas.filter(
-    (c) => normalizarId(c.usuarioId ?? c.userId) === idBuscado
-  );
+  return cuentas.filter((c) => {
+    const propietario = c.userId ?? c.usuarioId ?? c.idUsuario ?? c.clienteId;
+    return normalizarId(propietario) === idBuscado;
+  });
 }
 
 export async function obtenerCuentaPorId(cuentaId) {
@@ -111,6 +111,15 @@ export async function actualizarCuenta(cuentaId, datosActualizados) {
   });
 }
 
+export async function actualizarEstadoCuenta(cuentaId, nuevoEstado) {
+  const cuerpo =
+    typeof nuevoEstado === "object" && nuevoEstado !== null
+      ? nuevoEstado
+      : { status: nuevoEstado, estado: nuevoEstado };
+
+  return await actualizarCuenta(cuentaId, cuerpo);
+}
+
 /* ===================================================
    TRANSACCIONES / MOVIMIENTOS (/transactions)
    =================================================== */
@@ -121,9 +130,23 @@ export async function obtenerTodasLasTransacciones() {
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
   const idBuscado = normalizarId(cuentaId);
   const transacciones = await obtenerTodasLasTransacciones();
-  return transacciones.filter(
-    (t) => normalizarId(t.cuentaId ?? t.accountId) === idBuscado
-  );
+  return transacciones.filter((t) => {
+    const cuentaRef = t.accountId ?? t.cuentaId;
+    return normalizarId(cuentaRef) === idBuscado;
+  });
+}
+
+export async function obtenerTransaccionesPorUsuario(usuarioId) {
+  const cuentasUsuario = await obtenerCuentasPorUsuario(usuarioId);
+  const idsCuentas = new Set(cuentasUsuario.map((c) => normalizarId(c.id)));
+  const idBuscado = normalizarId(usuarioId);
+  const transacciones = await obtenerTodasLasTransacciones();
+
+  return transacciones.filter((t) => {
+    const cuentaRef = normalizarId(t.accountId ?? t.cuentaId);
+    const usuarioRef = normalizarId(t.userId ?? t.usuarioId);
+    return idsCuentas.has(cuentaRef) || (usuarioRef !== "" && usuarioRef === idBuscado);
+  });
 }
 
 export async function registrarTransaccion(nuevaTransaccion) {
@@ -150,6 +173,7 @@ export async function iniciarSesion(correo, clave) {
   );
 }
 
+export const crearCuentaApi = crearCuenta;
 export const registrarUsuario = crearUsuario;
 export const buscarUsuarios = obtenerUsuarios;
 export const obtenerCuentas = obtenerTodasLasCuentas;
