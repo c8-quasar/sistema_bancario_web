@@ -1,61 +1,92 @@
+// dashboard.js: pantalla de inicio (módulo M2).
+// Muestra saludo, saldo total, tarjetas de cada cuenta y últimos movimientos.
 import { protegerRuta } from "./sesion.js";
-import {
-  cargarCuentasUsuario,
-  cuentaSeleccionadaId,
-  seleccionarCuenta
-} from "./datos.js";
+import { cargarCuentasUsuario, cuentaSeleccionadaId, seleccionarCuenta } from "./datos.js";
+import { enmascararNumero, formatoPesos } from "./formatoCuenta.js";
 
 const sesion = protegerRuta();
 
-const formatoPesos = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0
-});
-
-const selectorCuenta = document.querySelector("#selector-cuenta");
+const nombreUsuario = document.querySelector("#nombre-usuario");
 const saldoTotal = document.querySelector("#saldo-total");
+const tarjetasCuentas = document.querySelector("#tarjetas-cuentas");
+const selectorCuenta = document.querySelector("#selector-cuenta");
 const numeroCuenta = document.querySelector("#numero-cuenta");
 const tipoCuenta = document.querySelector("#tipo-cuenta");
 const estadoCuenta = document.querySelector("#estado-cuenta");
 const saldoCuenta = document.querySelector("#saldo-cuenta");
+const imagenTarjeta = document.querySelector("#imagen-tarjeta-cuenta");
 const listaMovimientos = document.querySelector("#lista-movimientos");
-const nombreUsuario = document.querySelector("#nombre-usuario");
-const imagenTarjetaCuenta = document.querySelector("#imagen-tarjeta-cuenta");
 
-if (sesion && nombreUsuario) {
-  nombreUsuario.textContent = sesion.nombre;
-}
+let cuentas = [];
 
+// "2026-12-01" -> "1 dic 2026"
 function fechaLegible(fecha) {
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Date(`${fecha}T00:00:00`).toLocaleDateString("es-CO", {
     day: "numeric",
     month: "short",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(`${fecha}T00:00:00Z`));
+    year: "numeric"
+  });
 }
 
-function actualizarImagenTarjeta(cuenta) {
-  if (!imagenTarjetaCuenta || !cuenta) return;
+// Una tarjeta pequeña por cada cuenta: tipo, número enmascarado y saldo
+function pintarTarjetas() {
+  tarjetasCuentas.replaceChildren();
 
-  const esCorriente = String(cuenta.tipo).toLowerCase() === "corriente";
-  imagenTarjetaCuenta.src = esCorriente
-    ? "../img/credito.jpeg"
-    : "../img/debito.jpeg";
-  imagenTarjetaCuenta.alt = esCorriente
-    ? "Tarjeta de crédito de demostración académica BBVA"
-    : "Tarjeta de débito de demostración académica BBVA";
+  if (cuentas.length === 0) {
+    tarjetasCuentas.textContent = "Aún no tienes cuentas. Ábrelas en la sección Cuentas.";
+    return;
+  }
+
+  cuentas.forEach((cuenta) => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "tarjeta-producto";
+
+    const tipo = document.createElement("h3");
+    tipo.textContent = `Cuenta ${cuenta.tipo} · ${cuenta.estado}`;
+
+    const numero = document.createElement("p");
+    numero.className = "numero-tarjeta";
+    numero.textContent = enmascararNumero(cuenta.numero);
+
+    const saldo = document.createElement("p");
+    saldo.textContent = formatoPesos.format(cuenta.saldo);
+
+    tarjeta.append(tipo, numero, saldo);
+    tarjetasCuentas.appendChild(tarjeta);
+  });
 }
 
-function mostrarMovimientos(cuenta) {
-  if (!listaMovimientos) return;
+// Llena el selector con las cuentas y deja marcada la elegida
+function pintarSelector(idSeleccionado) {
+  selectorCuenta.replaceChildren();
+
+  cuentas.forEach((cuenta) => {
+    const opcion = document.createElement("option");
+    opcion.value = cuenta.id;
+    opcion.textContent = `${cuenta.tipo} ${enmascararNumero(cuenta.numero)} · ${cuenta.estado}`;
+    opcion.selected = String(cuenta.id) === String(idSeleccionado);
+    selectorCuenta.appendChild(opcion);
+  });
+}
+
+// Muestra el detalle de la cuenta elegida
+function pintarDetalle(cuenta) {
+  numeroCuenta.textContent = enmascararNumero(cuenta.numero);
+  tipoCuenta.textContent = cuenta.tipo;
+  estadoCuenta.textContent = cuenta.estado;
+  saldoCuenta.textContent = formatoPesos.format(cuenta.saldo);
+
+  const esCorriente = cuenta.tipo === "Corriente";
+  imagenTarjeta.src = esCorriente ? "../img/credito.jpeg" : "../img/debito.jpeg";
+  imagenTarjeta.alt = esCorriente ? "Tarjeta de crédito de demostración" : "Tarjeta de débito de demostración";
+}
+
+// Los últimos 5 movimientos de la cuenta elegida (verde: entra, rojo: sale)
+function pintarMovimientos(cuenta) {
   listaMovimientos.replaceChildren();
 
-  if (!cuenta.movimientos || cuenta.movimientos.length === 0) {
-    const vacio = document.createElement("li");
-    vacio.textContent = "Esta cuenta todavía no tiene movimientos.";
-    listaMovimientos.appendChild(vacio);
+  if (cuenta.movimientos.length === 0) {
+    listaMovimientos.innerHTML = "<li>Esta cuenta todavía no tiene movimientos.</li>";
     return;
   }
 
@@ -65,59 +96,55 @@ function mostrarMovimientos(cuenta) {
 
     const detalle = document.createElement("span");
     detalle.className = "movimiento-detalle";
-    const descripcion = document.createElement("strong");
-    descripcion.textContent = movimiento.descripcion;
-    const fecha = document.createElement("small");
-    fecha.textContent = fechaLegible(movimiento.fecha);
-    detalle.append(descripcion, fecha);
+    detalle.innerHTML = "<strong></strong><small></small>";
+    detalle.querySelector("strong").textContent = movimiento.descripcion;
+    detalle.querySelector("small").textContent = fechaLegible(movimiento.fecha);
 
     const monto = document.createElement("span");
-    monto.className = movimiento.monto < 0 ? "monto-salida" : "monto-entrada";
-    const signo = movimiento.monto < 0 ? "−" : "+";
-    monto.textContent = `${signo} ${formatoPesos.format(Math.abs(movimiento.monto))}`;
+    const esEgreso = movimiento.monto < 0;
+    monto.className = esEgreso ? "monto-salida" : "monto-entrada";
+    monto.textContent = `${esEgreso ? "−" : "+"} ${formatoPesos.format(Math.abs(movimiento.monto))}`;
 
     fila.append(detalle, monto);
     listaMovimientos.appendChild(fila);
   });
 }
 
-async function mostrarDashboard() {
-  if (!selectorCuenta) return;
-
-  const cuentas = await cargarCuentasUsuario();
-  const total = cuentas.reduce((suma, cuenta) => suma + cuenta.saldo, 0);
-  if (saldoTotal) {
-    saldoTotal.textContent = formatoPesos.format(total);
-  }
-
-  const idSeleccionado = cuentaSeleccionadaId(cuentas);
-  selectorCuenta.replaceChildren();
-
-  cuentas.forEach((cuenta) => {
-    const opcion = document.createElement("option");
-    opcion.value = String(cuenta.id);
-    opcion.textContent = `${cuenta.tipo} ···· ${cuenta.numero.slice(-4)} · ${cuenta.estado}`;
-    opcion.selected = String(cuenta.id) === String(idSeleccionado);
-    selectorCuenta.appendChild(opcion);
-  });
-
-  const cuenta = cuentas.find((item) => String(item.id) === String(idSeleccionado)) || cuentas[0];
+// Pinta todo lo que depende de la cuenta elegida
+function mostrarCuentaElegida() {
+  const id = cuentaSeleccionadaId(cuentas);
+  const cuenta = cuentas.find((item) => String(item.id) === String(id));
   if (!cuenta) return;
 
   seleccionarCuenta(cuenta.id);
-  actualizarImagenTarjeta(cuenta);
-  if (numeroCuenta) numeroCuenta.textContent = cuenta.numero;
-  if (tipoCuenta) tipoCuenta.textContent = cuenta.tipo;
-  if (estadoCuenta) estadoCuenta.textContent = cuenta.estado;
-  if (saldoCuenta) saldoCuenta.textContent = formatoPesos.format(cuenta.saldo);
-  mostrarMovimientos(cuenta);
+  pintarSelector(cuenta.id);
+  pintarDetalle(cuenta);
+  pintarMovimientos(cuenta);
 }
 
-selectorCuenta?.addEventListener("change", async () => {
+async function iniciarDashboard() {
+  nombreUsuario.textContent = sesion.nombre;
+
+  try {
+    cuentas = await cargarCuentasUsuario();
+  } catch {
+    Swal.fire("Error de conexión", "No se pudieron cargar tus cuentas. Intenta de nuevo.", "error");
+    return;
+  }
+
+  // Saldo total = suma de los saldos de todas las cuentas
+  const total = cuentas.reduce((suma, cuenta) => suma + cuenta.saldo, 0);
+  saldoTotal.textContent = formatoPesos.format(total);
+
+  pintarTarjetas();
+  mostrarCuentaElegida();
+}
+
+selectorCuenta.addEventListener("change", () => {
   seleccionarCuenta(selectorCuenta.value);
-  await mostrarDashboard();
+  mostrarCuentaElegida();
 });
 
 if (sesion !== null) {
-  mostrarDashboard();
+  iniciarDashboard();
 }

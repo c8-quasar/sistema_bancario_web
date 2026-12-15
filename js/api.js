@@ -1,141 +1,105 @@
-const hostActual = window.location.hostname || "127.0.0.1";
-export const API_URL = `http://${hostActual}:3000`;
+// api.js: TODAS las peticiones al backend están aquí.
+// Las pantallas nunca usan fetch directamente: llaman a estas funciones.
+// Si mañana cambiamos JSON Server por un backend real, solo se toca config.js.
+import { API_URL } from "./config.js";
 
-export function normalizarId(id) {
-  if (id === null || id === undefined || id === "") return id;
-  return /^\d+$/.test(String(id)) ? Number(id) : String(id);
+// Función base: hace la petición, revisa que salió bien y devuelve el JSON.
+// Si algo falla, lanza un error para que la pantalla lo atrape con try/catch.
+async function pedir(ruta, opciones = {}) {
+  const respuesta = await fetch(`${API_URL}${ruta}`, {
+    headers: { "Content-Type": "application/json" },
+    ...opciones
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`El servidor respondió con un error (${respuesta.status}).`);
+  }
+
+  return await respuesta.json();
 }
 
-// ==========================================
-// USUARIOS (/users)
-// ==========================================
+// Arma el cuerpo de una petición que envía datos (POST o PATCH)
+function enviar(metodo, datos) {
+  return { method: metodo, body: JSON.stringify(datos) };
+}
+
+/* ========== USUARIOS (/users) ========== */
+
+// Busca usuarios por un campo, por ejemplo: buscarUsuarios("email", "ana@correo.com")
+// JSON Server filtra en el servidor y siempre devuelve una lista.
 export async function buscarUsuarios(campo, valor) {
-  const res = await fetch(`${API_URL}/users?${encodeURIComponent(campo)}=${encodeURIComponent(valor)}`);
-  if (!res.ok) throw new Error(`Error consultando usuarios (${res.status})`);
-  return await res.json();
+  return await pedir(`/users?${campo}=${encodeURIComponent(valor)}`);
 }
 
-export async function obtenerUsuarios() {
-  const res = await fetch(`${API_URL}/users`);
-  if (!res.ok) throw new Error(`Error listando usuarios (${res.status})`);
-  return await res.json();
+export async function obtenerUsuarioPorId(id) {
+  return await pedir(`/users/${id}`);
 }
 
 export async function crearUsuario(usuario) {
-  const res = await fetch(`${API_URL}/users`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(usuario)
-  });
-  if (!res.ok) throw new Error(`Error creando usuario (${res.status})`);
-  return await res.json();
+  return await pedir("/users", enviar("POST", usuario));
 }
 
+export async function actualizarUsuario(id, cambios) {
+  return await pedir(`/users/${id}`, enviar("PATCH", cambios));
+}
+
+// Devuelve el usuario si el correo y la contraseña coinciden, o null si no
 export async function iniciarSesion(correo, password) {
-  const correoLimpio = correo.trim().toLowerCase();
-  const res = await fetch(`${API_URL}/users`);
-  if (!res.ok) throw new Error(`Error conectando con /users (${res.status})`);
-
-  const lista = await res.json();
-  const encontrado = lista.find(
-    (u) => String(u.email || "").trim().toLowerCase() === correoLimpio && u.password === password
+  const lista = await pedir(
+    `/users?email=${encodeURIComponent(correo)}&password=${encodeURIComponent(password)}`
   );
-
-  if (!encontrado) return null;
-
-  return {
-    ...encontrado,
-    id: normalizarId(encontrado.id),
-    nombre: encontrado.name,
-    correo: encontrado.email,
-    documento: encontrado.document,
-    telefono: encontrado.phone
-  };
+  return lista[0] || null;
 }
 
-export async function actualizarUsuario(id, datosParciales) {
-  const res = await fetch(`${API_URL}/users/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(datosParciales)
-  });
-  if (!res.ok) throw new Error(`Error actualizando usuario (${res.status})`);
-  return await res.json();
-}
+/* ========== CUENTAS (/accounts) ========== */
 
-// ==========================================
-// CUENTAS (/accounts)
-// ==========================================
 export async function obtenerCuentasPorUsuario(userId) {
-  const res = await fetch(`${API_URL}/accounts`);
-  if (!res.ok) throw new Error(`Error consultando cuentas (${res.status})`);
-  const todas = await res.json();
-  return todas.filter((c) => String(c.userId) === String(userId));
+  return await pedir(`/accounts?userId=${encodeURIComponent(userId)}`);
 }
 
+export async function obtenerCuentaPorId(id) {
+  return await pedir(`/accounts/${id}`);
+}
+
+// Trae todas las cuentas del banco (se usa para no repetir números de cuenta)
 export async function obtenerTodasLasCuentas() {
-  const res = await fetch(`${API_URL}/accounts`);
-  if (!res.ok) throw new Error(`Error listando todas las cuentas (${res.status})`);
-  return await res.json();
+  return await pedir("/accounts");
 }
 
-export async function crearCuentaApi(payload) {
-  const res = await fetch(`${API_URL}/accounts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) throw new Error(`Error creando cuenta (${res.status})`);
-  return await res.json();
+// Busca una cuenta por su número completo. Devuelve la cuenta o null.
+export async function buscarCuentaPorNumero(numero) {
+  const lista = await pedir(`/accounts?number=${encodeURIComponent(numero)}`);
+  return lista[0] || null;
 }
 
-export async function actualizarEstadoCuenta(accountId, nuevoEstado) {
-  const res = await fetch(`${API_URL}/accounts/${encodeURIComponent(accountId)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: nuevoEstado })
-  });
-  if (!res.ok) throw new Error(`Error actualizando estado de cuenta (${res.status})`);
-  return await res.json();
+export async function crearCuenta(cuenta) {
+  return await pedir("/accounts", enviar("POST", cuenta));
 }
 
-export async function actualizarSaldoCuenta(accountId, nuevoSaldo) {
-  const res = await fetch(`${API_URL}/accounts/${encodeURIComponent(accountId)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ balance: Number(nuevoSaldo) })
-  });
-  if (!res.ok) throw new Error(`Error actualizando saldo (${res.status})`);
-  return await res.json();
+export async function actualizarCuenta(id, cambios) {
+  return await pedir(`/accounts/${id}`, enviar("PATCH", cambios));
 }
 
-// ==========================================
-// TRANSACCIONES (/transactions)
-// ==========================================
+/* ========== MOVIMIENTOS (/transactions) ========== */
+
+export async function obtenerTransaccionesPorCuenta(accountId) {
+  return await pedir(`/transactions?accountId=${encodeURIComponent(accountId)}`);
+}
+
+// Junta los movimientos de todas las cuentas de un usuario
 export async function obtenerTransaccionesPorUsuario(userId) {
-  const res = await fetch(`${API_URL}/transactions`);
-  if (!res.ok) throw new Error(`Error consultando transacciones (${res.status})`);
-  const todas = await res.json();
-  return todas
-    .filter((t) => String(t.userId) === String(userId))
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  const cuentas = await obtenerCuentasPorUsuario(userId);
+  const idsCuentas = cuentas.map((cuenta) => String(cuenta.id));
+
+  const todas = await pedir("/transactions");
+  return todas.filter((movimiento) => idsCuentas.includes(String(movimiento.accountId)));
 }
 
-export async function registrarTransaccion({ userId, accountId, type, description, amount, date }) {
-  const payload = {
-    userId: normalizarId(userId),
-    accountId: normalizarId(accountId),
-    type,
-    description: String(description).trim(),
-    amount: Number(amount),
-    date: date || new Date().toISOString()
-  };
+export async function registrarTransaccion(movimiento) {
+  return await pedir("/transactions", enviar("POST", movimiento));
+}
 
-  const res = await fetch(`${API_URL}/transactions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) throw new Error(`Error registrando transacción (${res.status})`);
-  return await res.json();
+// Se usa solo para deshacer una operación que falló a mitad de camino
+export async function eliminarTransaccion(id) {
+  return await pedir(`/transactions/${id}`, { method: "DELETE" });
 }
