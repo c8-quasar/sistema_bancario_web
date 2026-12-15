@@ -466,3 +466,13 @@ body {
         align-items: flex-start;
     }
 }
+/* Colores de los montos: verde si entra dinero, rojo si sale */
+.valor-ingreso {
+  color: #277a3e;
+  font-weight: 700;
+}
+
+.valor-egreso {
+  color: #da3851;
+  font-weight: 700;
+}
