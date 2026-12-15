@@ -11,12 +11,12 @@ hacer depósitos, retiros y transferencias, consultar el historial y editar el p
 
 | Integrante | Usuario de GitHub | Módulos |
 |---|---|---|
-| Vanessa Palacio Amezquita | — | M1 Autenticación |
-| _(completar)_ | sebagil05 | M4 Operaciones, despliegue en Render |
-| _(completar)_ | Martinez0837 | _(completar)_ |
-| _(completar)_ | Eclipsest | _(completar)_ |
+| Vanessa Palacio Amezquita | vane-amez | M1 Autenticación |
+| Isabella Martinez| Martinez0837 | M2 y M3 Dashboard y cuentas|
+| Sebastian Gil | sebagil05 | M4 Operaciones, despliegue en Render |
+| Arnaldo Morales | Eclipsest | M5 y M6 Historial y perfil|
 
-- **Jira:** _(pegar aquí el enlace del proyecto)_
+- **Jira:** https://quasarc8.atlassian.net/jira/software/projects/BBVA/boards/10
 - **App publicada (GitHub Pages):** https://c8-quasar.github.io/sistema_bancario_web/
 - **Backend publicado (Render):** https://sistema-bancario-web-99yx.onrender.com
 
@@ -112,7 +112,7 @@ el mensaje de acercarse a la oficina y **no** crea el usuario.
 │   ├── historial.js      Historial con filtros y paginación
 │   └── perfil.js         Edición de datos y contraseña
 ├── css/                  Estilos propios (variables de marca)
-├── img/                  Imágenes de tarjetas de demostración
+├── img/                  Imágenes de tarjetas y capturas del README
 └── db.json               Base de datos de JSON Server
 ```
 
@@ -208,5 +208,30 @@ En Tailwind se registraron como `bbva-navy`, `bbva-core`, `bbva-medium`, `bbva-a
 
 ## Capturas
 
-_(Agregar capturas de: login, registro, dashboard, cuentas, operaciones, historial, perfil
-y del tablero de Jira al final de cada sprint.)_
+### Aplicación
+
+| Login | Registro |
+|---|---|
+| ![Login](img/login.png) | ![Registro](img/registro.png) |
+
+| Dashboard | Cuentas |
+|---|---|
+| ![Dashboard](img/dashboard.png) | ![Cuentas](img/cuentas.png) |
+
+| Operaciones | Historial |
+|---|---|
+| ![Operaciones](img/operaciones.png) | ![Historial](img/historial.png) |
+
+![Perfil](img/perfil.png)
+
+### Tablero de Jira
+
+El proyecto se trabajó en 2 sprints en Jira.
+
+**Sprint 1**
+
+![Jira Sprint 1](img/jira-sprint1.png)
+
+**Sprint 2**
+
+![Jira Sprint 2](img/jira-sprint2.png)
