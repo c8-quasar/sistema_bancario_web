@@ -3,307 +3,324 @@
     {
       "id": "1",
       "name": "Carlos Ramírez",
+      "document": "1000000001",
+      "birthDate": "1990-03-15",
       "email": "carlos@prueba.com",
       "phone": "3001234567",
-      "address": "Calle 10 # 20-30",
-      "document": "1000000001",
-      "password": "Prueba123"
+      "password": "Prueba123",
+      "role": "client",
+      "createdAt": "2026-11-20T10:00:00Z"
     },
     {
       "id": "2",
       "name": "Laura Gómez",
+      "document": "1000000002",
+      "birthDate": "1998-05-14",
       "email": "laura@prueba.com",
       "phone": "3012345678",
-      "address": "Carrera 15 # 40-20",
-      "document": "1000000002",
-      "password": "Prueba456"
+      "password": "Prueba456",
+      "role": "client",
+      "createdAt": "2026-11-21T10:00:00Z"
     },
     {
       "id": "3",
       "name": "Andrés Torres",
+      "document": "1000000003",
+      "birthDate": "1985-09-30",
       "email": "andres@prueba.com",
       "phone": "3023456789",
-      "address": "Avenida 30 # 50-10",
-      "document": "1000000003",
-      "password": "Prueba789"
-    },
-    {
-      "name": "Sebastian Gil",
-      "email": "seba@gmail.com",
-      "phone": "3001234567",
-      "address": "Sin dirección registrada",
-      "document": "1122397489",
-      "birthDate": "2004-10-05",
-      "password": "123456",
-      "id": "OhyXekl-dHI"
+      "password": "Prueba789",
+      "role": "client",
+      "createdAt": "2026-11-22T10:00:00Z"
     }
   ],
   "accounts": [
     {
       "id": "101",
-      "userId": 1,
-      "number": "**** **** 1234",
+      "userId": "1",
+      "number": "4001001234",
       "type": "Ahorros",
-      "balance": 102400000
+      "balance": 2650000,
+      "status": "active",
+      "createdAt": "2026-11-25T10:00:00Z"
     },
     {
       "id": "102",
-      "userId": 1,
-      "number": "**** **** 5678",
+      "userId": "1",
+      "number": "4001005678",
       "type": "Corriente",
-      "balance": 850000
+      "balance": 1265000,
+      "status": "active",
+      "createdAt": "2026-11-25T10:00:00Z"
     },
     {
       "id": "201",
-      "userId": 2,
-      "number": "**** **** 2222",
+      "userId": "2",
+      "number": "4001002222",
       "type": "Ahorros",
-      "balance": 1800000
+      "balance": 2000000,
+      "status": "active",
+      "createdAt": "2026-11-25T10:00:00Z"
     },
     {
       "id": "301",
-      "userId": 3,
-      "number": "**** **** 3333",
+      "userId": "3",
+      "number": "4001003333",
       "type": "Ahorros",
-      "balance": 3200000
+      "balance": 3200000,
+      "status": "active",
+      "createdAt": "2026-11-25T10:00:00Z"
     },
     {
       "id": "302",
-      "userId": 3,
-      "number": "**** **** 4444",
+      "userId": "3",
+      "number": "4001004444",
       "type": "Corriente",
-      "balance": 1200000
-    },
-    {
-      "userId": 1,
-      "number": "**** **** 9450",
-      "type": "Ahorros",
-      "status": "Activa",
-      "balance": 1000000000,
-      "id": "3MM5rtbTZMk"
-    },
-    {
-      "userId": "OhyXekl-dHI",
-      "number": "**** **** 8361",
-      "type": "Ahorros",
-      "status": "Activa",
-      "balance": 100000000000,
-      "id": "mzOsJjVie64"
+      "balance": 1200000,
+      "status": "active",
+      "createdAt": "2026-11-25T10:00:00Z"
     }
   ],
   "transactions": [
     {
       "id": "1",
-      "userId": 1,
-      "accountId": 101,
+      "accountId": "101",
       "type": "deposito",
-      "description": "Pago de nómina",
-      "amount": 1800000,
-      "date": "2026-12-01T09:00:00"
+      "amount": 1000000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 1000000,
+      "date": "2026-11-30T09:00:00Z"
     },
     {
       "id": "2",
-      "userId": 1,
-      "accountId": 101,
-      "type": "retiro",
-      "description": "Retiro en cajero",
-      "amount": 200000,
-      "date": "2026-12-02T11:30:00"
+      "accountId": "102",
+      "type": "deposito",
+      "amount": 500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 500000,
+      "date": "2026-11-30T09:00:00Z"
     },
     {
       "id": "3",
-      "userId": 1,
-      "accountId": 102,
-      "type": "transferencia_recibida",
-      "description": "Transferencia recibida",
-      "amount": 350000,
-      "date": "2026-12-03T14:20:00"
+      "accountId": "201",
+      "type": "deposito",
+      "amount": 500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 500000,
+      "date": "2026-11-30T09:00:00Z"
     },
     {
       "id": "4",
-      "userId": 1,
-      "accountId": 101,
-      "type": "transferencia_enviada",
-      "description": "Transferencia a otro usuario",
-      "amount": 150000,
-      "date": "2026-12-04T16:10:00"
+      "accountId": "301",
+      "type": "deposito",
+      "amount": 3300000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 3300000,
+      "date": "2026-11-30T09:00:00Z"
     },
     {
       "id": "5",
-      "userId": 1,
-      "accountId": 102,
+      "accountId": "302",
       "type": "deposito",
-      "description": "Consignación",
-      "amount": 500000,
-      "date": "2026-12-05T10:15:00"
+      "amount": 900000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 900000,
+      "date": "2026-11-30T09:00:00Z"
     },
     {
       "id": "6",
-      "userId": 1,
-      "accountId": 101,
-      "type": "retiro",
-      "description": "Compra en supermercado",
-      "amount": 95000,
-      "date": "2026-12-06T12:45:00"
+      "accountId": "101",
+      "type": "deposito",
+      "amount": 1800000,
+      "description": "Pago de nómina",
+      "targetAccount": null,
+      "balanceAfter": 2800000,
+      "date": "2026-12-01T09:00:00Z"
     },
     {
       "id": "7",
-      "userId": 1,
-      "accountId": 102,
-      "type": "transferencia_enviada",
-      "description": "Pago de servicio",
-      "amount": 120000,
-      "date": "2026-12-07T08:30:00"
+      "accountId": "201",
+      "type": "deposito",
+      "amount": 1500000,
+      "description": "Pago de nómina",
+      "targetAccount": null,
+      "balanceAfter": 2000000,
+      "date": "2026-12-02T09:00:00Z"
     },
     {
       "id": "8",
-      "userId": 1,
-      "accountId": 101,
-      "type": "transferencia_recibida",
-      "description": "Dinero recibido",
-      "amount": 275000,
-      "date": "2026-12-08T13:00:00"
+      "accountId": "101",
+      "type": "retiro",
+      "amount": 200000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 2600000,
+      "date": "2026-12-02T11:30:00Z"
     },
     {
       "id": "9",
-      "userId": 1,
-      "accountId": 102,
-      "type": "retiro",
-      "description": "Compra en farmacia",
-      "amount": 45000,
-      "date": "2026-12-09T15:25:00"
+      "accountId": "102",
+      "type": "transferencia_recibida",
+      "amount": 350000,
+      "description": "Transferencia recibida",
+      "targetAccount": null,
+      "balanceAfter": 850000,
+      "date": "2026-12-03T14:20:00Z"
     },
     {
       "id": "10",
-      "userId": 1,
-      "accountId": 101,
-      "type": "deposito",
-      "description": "Consignación en oficina",
-      "amount": 220000,
-      "date": "2026-12-10T09:40:00"
+      "accountId": "301",
+      "type": "retiro",
+      "amount": 100000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 3200000,
+      "date": "2026-12-04T10:00:00Z"
     },
     {
       "id": "11",
-      "userId": 1,
-      "accountId": 101,
-      "type": "retiro",
-      "description": "Retiro en cajero",
-      "amount": 100000,
-      "date": "2026-12-10T11:20:00"
+      "accountId": "101",
+      "type": "transferencia_enviada",
+      "amount": 150000,
+      "description": "Transferencia a otro usuario",
+      "targetAccount": null,
+      "balanceAfter": 2450000,
+      "date": "2026-12-04T16:10:00Z"
     },
     {
       "id": "12",
-      "userId": 1,
-      "accountId": 102,
-      "type": "transferencia_recibida",
-      "description": "Transferencia familiar",
-      "amount": 80000,
-      "date": "2026-12-10T12:10:00"
+      "accountId": "102",
+      "type": "deposito",
+      "amount": 500000,
+      "description": "Consignación",
+      "targetAccount": null,
+      "balanceAfter": 1350000,
+      "date": "2026-12-05T10:15:00Z"
     },
     {
       "id": "13",
-      "userId": 2,
-      "accountId": 201,
-      "type": "deposito",
-      "description": "Pago de nómina",
-      "amount": 1500000,
-      "date": "2026-12-02T09:00:00"
+      "accountId": "101",
+      "type": "retiro",
+      "amount": 95000,
+      "description": "Compra en supermercado",
+      "targetAccount": null,
+      "balanceAfter": 2355000,
+      "date": "2026-12-06T12:45:00Z"
     },
     {
       "id": "14",
-      "userId": 3,
-      "accountId": 301,
-      "type": "retiro",
-      "description": "Retiro en cajero",
-      "amount": 100000,
-      "date": "2026-12-04T10:00:00"
+      "accountId": "302",
+      "type": "transferencia_recibida",
+      "amount": 300000,
+      "description": "Transferencia recibida",
+      "targetAccount": null,
+      "balanceAfter": 1200000,
+      "date": "2026-12-06T15:00:00Z"
     },
     {
       "id": "15",
-      "userId": 3,
-      "accountId": 302,
-      "type": "transferencia_recibida",
-      "description": "Transferencia recibida",
-      "amount": 300000,
-      "date": "2026-12-06T15:00:00"
+      "accountId": "102",
+      "type": "transferencia_enviada",
+      "amount": 120000,
+      "description": "Pago de servicio",
+      "targetAccount": null,
+      "balanceAfter": 1230000,
+      "date": "2026-12-07T08:30:00Z"
     },
     {
+      "id": "16",
+      "accountId": "101",
+      "type": "transferencia_recibida",
+      "amount": 275000,
+      "description": "Dinero recibido",
+      "targetAccount": null,
+      "balanceAfter": 2630000,
+      "date": "2026-12-08T13:00:00Z"
+    },
+    {
+      "id": "17",
+      "accountId": "102",
+      "type": "retiro",
+      "amount": 45000,
+      "description": "Compra en farmacia",
+      "targetAccount": null,
+      "balanceAfter": 1185000,
+      "date": "2026-12-09T15:25:00Z"
+    },
+    {
+      "id": "18",
       "accountId": "101",
       "type": "deposito",
-      "amount": 1000000,
-      "description": "jj",
+      "amount": 220000,
+      "description": "Consignación en oficina",
       "targetAccount": null,
-      "balanceAfter": 3500000,
-      "date": "2026-12-11T22:45:06.064Z",
-      "userId": "1",
-      "id": "6lAg78SKCdA"
+      "balanceAfter": 2850000,
+      "date": "2026-12-10T09:40:00Z"
     },
     {
+      "id": "19",
       "accountId": "101",
       "type": "retiro",
       "amount": 100000,
-      "description": "Retiro en canal digital BBVA",
+      "description": "Retiro en cajero",
       "targetAccount": null,
-      "balanceAfter": 3400000,
-      "date": "2026-12-12T17:18:58.798Z",
-      "userId": "1",
-      "id": "InLd_NuXvoE"
+      "balanceAfter": 2750000,
+      "date": "2026-12-10T11:20:00Z"
     },
     {
+      "id": "20",
+      "accountId": "102",
+      "type": "transferencia_recibida",
+      "amount": 80000,
+      "description": "Transferencia familiar",
+      "targetAccount": null,
+      "balanceAfter": 1265000,
+      "date": "2026-12-10T12:10:00Z"
+    },
+    {
+      "id": "21",
       "accountId": "101",
       "type": "deposito",
       "amount": 1000000,
-      "description": "pago",
+      "description": "Pago de cliente",
       "targetAccount": null,
-      "balanceAfter": 4400000,
-      "date": "2026-12-12T17:22:58.499Z",
-      "userId": "1",
-      "id": "Wvjg8ow2nEo"
+      "balanceAfter": 3750000,
+      "date": "2026-12-11T22:45:06.064Z"
     },
     {
+      "id": "22",
+      "accountId": "101",
+      "type": "retiro",
+      "amount": 100000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 3650000,
+      "date": "2026-12-12T17:18:58.798Z"
+    },
+    {
+      "id": "23",
+      "accountId": "101",
+      "type": "deposito",
+      "amount": 1000000,
+      "description": "Pago de servicios profesionales",
+      "targetAccount": null,
+      "balanceAfter": 4650000,
+      "date": "2026-12-12T17:22:58.499Z"
+    },
+    {
+      "id": "24",
       "accountId": "101",
       "type": "retiro",
       "amount": 2000000,
-      "description": "moto",
+      "description": "Retiro para compras",
       "targetAccount": null,
-      "balanceAfter": 2400000,
-      "date": "2026-12-12T17:24:17.870Z",
-      "userId": "1",
-      "id": "pjB7oeh-kOg"
-    },
-    {
-      "accountId": "101",
-      "type": "deposito",
-      "amount": 100000000,
-      "description": "Depósito en canal digital BBVA",
-      "targetAccount": null,
-      "balanceAfter": 102400000,
-      "date": "2026-12-13T00:44:34.542Z",
-      "userId": 1,
-      "id": "8T9GdnwyHks"
-    },
-    {
-      "accountId": "3MM5rtbTZMk",
-      "type": "deposito",
-      "amount": 1000000000,
-      "description": "Depósito en canal digital BBVA",
-      "targetAccount": null,
-      "balanceAfter": 1000000000,
-      "date": "2026-12-13T00:45:10.972Z",
-      "userId": 1,
-      "id": "PFUePRHEs0Y"
-    },
-    {
-      "accountId": "mzOsJjVie64",
-      "type": "deposito",
-      "amount": 100000000000,
-      "description": "Depósito en canal digital BBVA",
-      "targetAccount": null,
-      "balanceAfter": 100000000000,
-      "date": "2026-12-13T01:15:48.843Z",
-      "userId": "OhyXekl-dHI",
-      "id": "3ZdMpdvPqr0"
+      "balanceAfter": 2650000,
+      "date": "2026-12-12T17:24:17.870Z"
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

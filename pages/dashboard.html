@@ -80,6 +80,13 @@
     <h1>Hola, <span id="nombre-usuario">Usuario</span></h1>
     <p>Consulta el resumen de tus productos y tus últimos movimientos.</p>
 
+    <nav class="accesos-rapidos" aria-label="Accesos rápidos">
+      <a href="./core.html?op=transfer_third">Transferir</a>
+      <a href="./core.html?op=deposit">Depositar</a>
+      <a href="./core.html?op=withdrawal">Retirar</a>
+      <a href="./historial.html">Historial</a>
+    </nav>
+
     <section class="tarjeta">
       <div class="resumen-superior">
         <div>
@@ -111,6 +118,11 @@
     </section>
 
     <section class="tarjeta">
+      <h2>Mis cuentas</h2>
+      <div id="tarjetas-cuentas" class="tarjetas-grid"></div>
+    </section>
+
+    <section class="tarjeta">
       <h2>Últimos movimientos</h2>
       <ul id="lista-movimientos"></ul>
     </section>
@@ -118,6 +130,7 @@
 
   <script type="module" src="../js/guardia.js"></script>
   <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/menu.js"></script>
   <script type="module" src="../js/dashboard.js"></script>
 </body>
 </html>
