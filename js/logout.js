@@ -1,9 +1,11 @@
+// logout.js: cierre de sesión con confirmación (módulo M1).
 import { eliminarSesion } from "./sesion.js";
 
-const botonCerrarSesion = document.querySelector("#btnCerrarSesion");
+const botonCerrarSesion = document.getElementById("btnCerrarSesion");
 
 botonCerrarSesion?.addEventListener("click", async () => {
-  const resultado = await Swal.fire({
+  // 1. Preguntamos si está segura/o de salir
+  const respuesta = await Swal.fire({
     title: "¿Cerrar sesión?",
     text: "Tendrás que iniciar sesión de nuevo para entrar.",
     icon: "question",
@@ -13,17 +15,10 @@ botonCerrarSesion?.addEventListener("click", async () => {
     confirmButtonColor: "#004481"
   });
 
-  if (resultado.isConfirmed) {
+  // 2. Si confirmó, borramos la sesión y volvemos al login.
+  //    replace evita que el botón "atrás" regrese a la página protegida.
+  if (respuesta.isConfirmed) {
     eliminarSesion();
     window.location.replace("../index.html");
   }
-});
-
-// Control del menú desplegable en pantallas pequeñas (< 860px)
-const btnMenuHamburguesa = document.getElementById("btnMenuHamburguesa");
-const menuCollapse = document.getElementById("bbvaMenuCollapse");
-
-btnMenuHamburguesa?.addEventListener("click", () => {
-  const estaAbierto = menuCollapse?.classList.toggle("abierto");
-  btnMenuHamburguesa.setAttribute("aria-expanded", String(Boolean(estaAbierto)));
 });

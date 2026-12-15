@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/styles.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <script>
     tailwind.config = {
       theme: {
@@ -29,7 +30,7 @@
     }
   </script>
 </head>
-<body class="bg-bbva-bg text-bbva-text min-h-screen flex flex-col font-sans">
+<body class="hidden bg-bbva-bg text-bbva-text min-h-screen flex flex-col font-sans">
 
   <header class="bbva-topbar">
     <div class="bbva-topbar-inner">
@@ -150,8 +151,8 @@
           <label for="targetThirdNumber" class="block text-sm font-semibold text-bbva-navy mb-1.5">
             Número de cuenta destino BBVA
           </label>
-          <input type="text" id="targetThirdNumber" placeholder="Ej: **** **** 2222 o 2222" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition" />
-          <p class="text-xs text-bbva-muted mt-1">Ingresa el número de cuenta del destinatario BBVA o sus últimos 4 dígitos.</p>
+          <input type="text" id="targetThirdNumber" placeholder="Ej: 4001002222" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-bbva-medium focus:bg-white focus:outline-none transition" />
+          <p class="text-xs text-bbva-muted mt-1">Ingresa el número completo de 10 dígitos de la cuenta BBVA del destinatario.</p>
         </div>
 
         <div>
@@ -232,6 +233,7 @@
 
   <script type="module" src="../js/guardia.js"></script>
   <script type="module" src="../js/logout.js"></script>
+  <script type="module" src="../js/menu.js"></script>
   <script type="module" src="../js/operations.js"></script>
 </body>
 </html>

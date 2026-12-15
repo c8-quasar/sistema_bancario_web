@@ -1,115 +1,93 @@
+// datos.js: lógica compartida de cuentas para el Dashboard y la página de Cuentas.
 import {
-  normalizarId,
   obtenerCuentasPorUsuario,
   obtenerTransaccionesPorUsuario,
-  crearCuentaApi,
-  actualizarEstadoCuenta
+  obtenerTodasLasCuentas,
+  crearCuenta,
+  actualizarCuenta
 } from "./api.js";
 import { obtenerSesion } from "./sesion.js";
+import { estaBloqueada, esSalida } from "./formatoCuenta.js";
 
-const claveCuentas = "bbva.cuentas.v1";
-const claveSeleccionada = "bbva.cuentaSeleccionada.v1";
+// Recordamos qué cuenta eligió la persona, para mostrarla al volver
+const CLAVE_CUENTA_SELECCIONADA = "bbva.cuentaSeleccionada";
 
-function fechaHoyISO() {
-  const ahora = new Date();
-  return [
-    ahora.getFullYear(),
-    String(ahora.getMonth() + 1).padStart(2, "0"),
-    String(ahora.getDate()).padStart(2, "0")
-  ].join("-");
-}
-
-function generarNumeroEnmascarado(cuentas) {
+// Genera un número de 10 dígitos ("40" + 8 al azar) que no exista en el banco
+function generarNumeroCuenta(cuentasBanco) {
+  const numerosUsados = cuentasBanco.map((cuenta) => cuenta.number);
   let numero;
   do {
-    const ultimos4 = String(Math.floor(1000 + Math.random() * 9000));
-    numero = `**** **** ${ultimos4}`;
-  } while (cuentas.some((c) => c.numero === numero));
+    const ochoDigitos = String(Math.floor(Math.random() * 100000000)).padStart(8, "0");
+    numero = "40" + ochoDigitos;
+  } while (numerosUsados.includes(numero));
   return numero;
 }
 
-function normalizarCuentaApi(acc, transaccionesUsuario = []) {
-  const movsCuenta = transaccionesUsuario
-    .filter((t) => String(t.accountId) === String(acc.id))
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .map((t) => {
-      const esSalida =
-        t.type === "retiro" ||
-        t.type === "withdrawal" ||
-        t.type === "transferencia_enviada" ||
-        t.type === "transfer_out";
-      return {
-        descripcion: t.description || t.type,
-        fecha: String(t.date || fechaHoyISO()).slice(0, 10),
-        monto: esSalida ? -Math.abs(Number(t.amount)) : Math.abs(Number(t.amount))
-      };
-    });
+// Convierte una cuenta de db.json al formato que usan las pantallas (en español)
+function prepararCuenta(cuenta, movimientosUsuario) {
+  const movimientos = movimientosUsuario
+    .filter((mov) => String(mov.accountId) === String(cuenta.id))
+    .sort((a, b) => new Date(b.date) - new Date(a.date)) // más recientes primero
+    .map((mov) => ({
+      descripcion: mov.description,
+      fecha: String(mov.date).slice(0, 10),
+      // Los egresos se guardan en negativo para pintarlos en rojo
+      monto: esSalida(mov.type) ? -Number(mov.amount) : Number(mov.amount)
+    }));
 
   return {
-    id: acc.id,
-    userId: acc.userId,
-    numero: acc.number,
-    tipo: acc.type,
-    estado: acc.status === "Bloqueada" || acc.status === "blocked" ? "Bloqueada" : "Activa",
-    saldo: Number(acc.balance ?? 0),
-    movimientos: movsCuenta
+    id: cuenta.id,
+    numero: cuenta.number,
+    tipo: cuenta.type,
+    estado: estaBloqueada(cuenta) ? "Bloqueada" : "Activa",
+    saldo: Number(cuenta.balance),
+    movimientos
   };
 }
 
+// Trae las cuentas del usuario con sus movimientos.
+// Si el servidor falla, el error sube a la pantalla para que muestre una alerta.
 export async function cargarCuentasUsuario() {
   const sesion = obtenerSesion();
   if (!sesion) return [];
 
-  try {
-    const [cuentasApi, txApi] = await Promise.all([
-      obtenerCuentasPorUsuario(sesion.id),
-      obtenerTransaccionesPorUsuario(sesion.id)
-    ]);
+  const cuentas = await obtenerCuentasPorUsuario(sesion.id);
+  const movimientos = await obtenerTransaccionesPorUsuario(sesion.id);
 
-    const normalizadas = cuentasApi.map((acc) => normalizarCuentaApi(acc, txApi));
-    localStorage.setItem(claveCuentas, JSON.stringify(normalizadas));
-    return normalizadas;
-  } catch (error) {
-    console.warn("No se pudo conectar con db.json, leyendo respaldo local:", error);
-    try {
-      const guardadas = JSON.parse(localStorage.getItem(claveCuentas));
-      return Array.isArray(guardadas) ? guardadas : [];
-    } catch {
-      return [];
-    }
-  }
+  return cuentas.map((cuenta) => prepararCuenta(cuenta, movimientos));
 }
 
+// Devuelve el id de la cuenta elegida antes, o el de la primera cuenta
 export function cuentaSeleccionadaId(cuentas = []) {
-  const idGuardado = localStorage.getItem(claveSeleccionada);
-  return cuentas.some((c) => String(c.id) === String(idGuardado))
-    ? idGuardado
-    : cuentas[0]?.id;
+  const idGuardado = localStorage.getItem(CLAVE_CUENTA_SELECCIONADA);
+  const existe = cuentas.some((cuenta) => String(cuenta.id) === idGuardado);
+  return existe ? idGuardado : cuentas[0]?.id;
 }
 
 export function seleccionarCuenta(id) {
-  if (!id) return;
-  localStorage.setItem(claveSeleccionada, String(id));
+  if (id) localStorage.setItem(CLAVE_CUENTA_SELECCIONADA, String(id));
 }
 
-export async function abrirCuenta(tipo = "Ahorros") {
+// Abre una cuenta nueva: número único, saldo 0 y estado activo
+export async function abrirCuenta(tipo) {
   const sesion = obtenerSesion();
-  if (!sesion) throw new Error("Sin sesión activa");
+  const cuentasBanco = await obtenerTodasLasCuentas();
 
-  const actuales = await cargarCuentasUsuario();
-  const creada = await crearCuentaApi({
-    userId: normalizarId(sesion.id),
-    number: generarNumeroEnmascarado(actuales),
+  const creada = await crearCuenta({
+    userId: sesion.id,
+    number: generarNumeroCuenta(cuentasBanco),
     type: tipo === "Corriente" ? "Corriente" : "Ahorros",
-    status: "Activa",
-    balance: 0
+    status: "active",
+    balance: 0,
+    createdAt: new Date().toISOString()
   });
 
   seleccionarCuenta(creada.id);
-  return normalizarCuentaApi(creada, []);
+  return prepararCuenta(creada, []);
 }
 
+// Si está activa la bloquea, y si está bloqueada la activa
 export async function cambiarEstadoCuenta(cuenta) {
-  const nuevoEstado = cuenta.estado === "Activa" ? "Bloqueada" : "Activa";
-  await actualizarEstadoCuenta(cuenta.id, nuevoEstado);
+  const nuevoEstado = cuenta.estado === "Activa" ? "blocked" : "active";
+  await actualizarCuenta(cuenta.id, { status: nuevoEstado });
 }

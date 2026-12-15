@@ -54,7 +54,7 @@
       <section class="profile-section">
         <div class="section-title">
           <h2>Información Personal</h2>
-          <p>Los campos de documento y correo están protegidos por seguridad.</p>
+          <p>Puedes editar tus datos, excepto el documento de identidad.</p>
         </div>
 
         <form id="formPerfil">
@@ -72,13 +72,19 @@
 
             <div class="form-group">
               <label for="correo">Correo electrónico</label>
-              <input type="email" id="correo" name="correo" readonly>
-              <small>Asociado a tu inicio de sesión.</small>
+              <input type="email" id="correo" name="correo" required>
+              <small>Con este correo inicias sesión.</small>
             </div>
 
             <div class="form-group">
               <label for="telefono">Teléfono celular</label>
               <input type="tel" id="telefono" name="telefono" pattern="[0-9]{10}" title="10 dígitos numéricos">
+            </div>
+
+            <div class="form-group">
+              <label for="passwordActual">Contraseña actual</label>
+              <input type="password" id="passwordActual" name="passwordActual" autocomplete="current-password" placeholder="Solo si vas a cambiar la contraseña">
+              <small>Obligatoria para cambiar la contraseña.</small>
             </div>
 
             <div class="form-group">

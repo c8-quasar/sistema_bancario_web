@@ -1,22 +1,16 @@
-import {
-  obtenerCuentasPorUsuario,
-  obtenerTransaccionesPorUsuario
-} from "./api.js";
+// historial.js: historial de movimientos con filtros y paginación (módulo M5).
+import { obtenerCuentasPorUsuario, obtenerTransaccionesPorUsuario } from "./api.js";
 import { protegerRuta } from "./sesion.js";
+import { enmascararNumero, esSalida, formatoPesos, NOMBRES_TIPO } from "./formatoCuenta.js";
 
 const sesion = protegerRuta();
 
-let cuentas = [];
-let movimientos = [];
-let movimientosFiltrados = [];
-let paginaActual = 1;
+const MOVIMIENTOS_POR_PAGINA = 10;
 
-const movimientosPorPagina = 10;
-const formatoCOP = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0
-});
+let cuentas = [];
+let movimientos = [];          // todos los movimientos del usuario
+let movimientosFiltrados = []; // los que quedan después de aplicar los filtros
+let paginaActual = 1;
 
 const totalIngresos = document.getElementById("totalIngresos");
 const totalGastos = document.getElementById("totalGastos");
@@ -25,230 +19,163 @@ const filtroCuenta = document.getElementById("filtroCuenta");
 const filtroTipo = document.getElementById("filtroTipo");
 const fechaInicio = document.getElementById("fechaInicio");
 const fechaFin = document.getElementById("fechaFin");
-const limpiarFiltros = document.getElementById("limpiarFiltros");
-const tablaMovimientos = document.getElementById("tablaMovimientos");
+const botonLimpiar = document.getElementById("limpiarFiltros");
+const tabla = document.getElementById("tablaMovimientos");
 const mensajeEstado = document.getElementById("mensajeEstado");
-const paginaAnterior = document.getElementById("paginaAnterior");
-const paginaSiguiente = document.getElementById("paginaSiguiente");
-const paginaActualElemento = document.getElementById("paginaActual");
+const botonAnterior = document.getElementById("paginaAnterior");
+const botonSiguiente = document.getElementById("paginaSiguiente");
+const textoPagina = document.getElementById("paginaActual");
 const infoPaginacion = document.getElementById("infoPaginacion");
 
-function pintarDatosUsuario(nombre) {
-  const nombreUsuario = document.querySelector(".user-info strong");
-  const avatarUsuario = document.querySelector(".user-avatar");
-
-  if (nombreUsuario) nombreUsuario.textContent = nombre;
-  if (avatarUsuario && nombre) {
-    avatarUsuario.textContent = nombre
-      .split(" ")
-      .filter(Boolean)
-      .map((palabra) => palabra[0])
-      .join("")
-      .substring(0, 2)
-      .toUpperCase();
+// Nombre y avatar (iniciales) en la barra lateral
+function pintarUsuario() {
+  const nombre = document.querySelector(".user-info strong");
+  const avatar = document.querySelector(".user-avatar");
+  if (nombre) nombre.textContent = sesion.nombre;
+  if (avatar) {
+    const palabras = sesion.nombre.split(" ");
+    avatar.textContent = palabras.map((palabra) => palabra[0]).join("").slice(0, 2).toUpperCase();
   }
 }
 
-async function cargarDatosIniciales() {
-  if (!sesion) return;
-
-  pintarDatosUsuario(sesion.nombre);
-  if (mensajeEstado) mensajeEstado.textContent = "Cargando movimientos...";
+async function cargarDatos() {
+  pintarUsuario();
+  mensajeEstado.textContent = "Cargando movimientos...";
 
   try {
-    const [datosCuentas, datosMovimientos] = await Promise.all([
-      obtenerCuentasPorUsuario(sesion.id),
-      obtenerTransaccionesPorUsuario(sesion.id)
-    ]);
-
-    cuentas = datosCuentas;
-    movimientos = datosMovimientos;
-    movimientosFiltrados = [...movimientos];
-
-    if (filtroCuenta) {
-      filtroCuenta.innerHTML = '<option value="">Todas las cuentas</option>';
-      cuentas.forEach((cuenta) => {
-        const opcion = document.createElement("option");
-        opcion.value = String(cuenta.id);
-        opcion.textContent = `${cuenta.type || "Cuenta"} · ${cuenta.number}`;
-        filtroCuenta.appendChild(opcion);
-      });
-    }
-
-    actualizarResumen();
-    if (mensajeEstado) mensajeEstado.textContent = "";
-    renderizarMovimientos();
-  } catch (error) {
-    console.error("Error al cargar los datos del historial:", error);
-    if (mensajeEstado) {
-      mensajeEstado.textContent =
-        "No fue posible cargar el historial. Verifica que JSON Server esté activo en el puerto 3000.";
-    }
-    if (tablaMovimientos) {
-      tablaMovimientos.innerHTML = `
-        <tr>
-          <td colspan="6" class="empty-message">
-            No se pudieron cargar los movimientos.
-          </td>
-        </tr>
-      `;
-    }
-    actualizarResumen();
-    actualizarPaginacion(0, 0);
-  }
-}
-
-function actualizarResumen() {
-  const ingresos = movimientos
-    .filter(
-      (mov) =>
-        mov.type === "deposito" ||
-        mov.type === "deposit" ||
-        mov.type === "transferencia_recibida" ||
-        mov.type === "transfer_in"
-    )
-    .reduce((total, mov) => total + Number(mov.amount), 0);
-
-  const gastos = movimientos
-    .filter(
-      (mov) =>
-        mov.type === "retiro" ||
-        mov.type === "withdrawal" ||
-        mov.type === "transferencia_enviada" ||
-        mov.type === "transfer_out"
-    )
-    .reduce((total, mov) => total + Number(mov.amount), 0);
-
-  if (totalIngresos) totalIngresos.textContent = formatoCOP.format(ingresos);
-  if (totalGastos) totalGastos.textContent = formatoCOP.format(gastos);
-  if (totalMovimientos) totalMovimientos.textContent = movimientos.length;
-}
-
-function actualizarPaginacion(inicio, fin) {
-  const totalPaginas = Math.ceil(movimientosFiltrados.length / movimientosPorPagina);
-
-  if (paginaActualElemento) paginaActualElemento.textContent = paginaActual;
-  if (infoPaginacion) {
-    infoPaginacion.textContent =
-      movimientosFiltrados.length === 0
-        ? "Mostrando 0 de 0 movimientos"
-        : `Mostrando ${inicio + 1} a ${fin} de ${movimientosFiltrados.length} movimientos`;
+    cuentas = await obtenerCuentasPorUsuario(sesion.id);
+    movimientos = await obtenerTransaccionesPorUsuario(sesion.id);
+  } catch {
+    mensajeEstado.textContent = "";
+    tabla.innerHTML = `<tr><td colspan="6" class="empty-message">No se pudieron cargar los movimientos.</td></tr>`;
+    Swal.fire("Error de conexión", "No fue posible cargar el historial. Intenta de nuevo.", "error");
+    return;
   }
 
-  if (paginaAnterior) paginaAnterior.disabled = paginaActual <= 1;
-  if (paginaSiguiente) paginaSiguiente.disabled = paginaActual >= totalPaginas;
+  // Más recientes primero
+  movimientos.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  // Opciones del filtro de cuentas
+  cuentas.forEach((cuenta) => {
+    const opcion = document.createElement("option");
+    opcion.value = cuenta.id;
+    opcion.textContent = `${cuenta.type} · ${enmascararNumero(cuenta.number)}`;
+    filtroCuenta.appendChild(opcion);
+  });
+
+  mensajeEstado.textContent = "";
+  pintarResumen();
+  aplicarFiltros();
 }
 
-function renderizarMovimientos() {
-  if (!tablaMovimientos) return;
+// Totales de ingresos, gastos y cantidad de movimientos
+function pintarResumen() {
+  let ingresos = 0;
+  let gastos = 0;
 
-  const totalPaginas = Math.ceil(movimientosFiltrados.length / movimientosPorPagina);
-  paginaActual = Math.min(paginaActual, Math.max(totalPaginas, 1));
+  movimientos.forEach((movimiento) => {
+    if (esSalida(movimiento.type)) {
+      gastos += Number(movimiento.amount);
+    } else {
+      ingresos += Number(movimiento.amount);
+    }
+  });
 
-  const inicio = (paginaActual - 1) * movimientosPorPagina;
-  const fin = Math.min(inicio + movimientosPorPagina, movimientosFiltrados.length);
-  const movimientosPagina = movimientosFiltrados.slice(inicio, fin);
-
-  tablaMovimientos.innerHTML = "";
-
-  if (movimientosPagina.length === 0) {
-    tablaMovimientos.innerHTML = `
-      <tr>
-        <td colspan="6" class="empty-message">
-          No se encontraron movimientos.
-        </td>
-      </tr>
-    `;
-  } else {
-    const tipos = {
-      deposito: "Depósito",
-      deposit: "Depósito",
-      retiro: "Retiro",
-      withdrawal: "Retiro",
-      transferencia_recibida: "Transferencia recibida",
-      transfer_in: "Transferencia recibida",
-      transferencia_enviada: "Transferencia enviada",
-      transfer_out: "Transferencia enviada"
-    };
-
-    movimientosPagina.forEach((movimiento) => {
-      const cuenta = cuentas.find(
-        (item) => String(item.id) === String(movimiento.accountId)
-      );
-      const fila = document.createElement("tr");
-      const fecha = document.createElement("td");
-      const descripcion = document.createElement("td");
-      const numeroCuenta = document.createElement("td");
-      const tipo = document.createElement("td");
-      const valor = document.createElement("td");
-      const estado = document.createElement("td");
-
-      fecha.textContent = new Date(movimiento.date).toLocaleString("es-CO");
-      descripcion.textContent = movimiento.description;
-      numeroCuenta.textContent = cuenta
-        ? cuenta.number
-        : `Cuenta ${movimiento.accountId}`;
-      tipo.textContent = tipos[movimiento.type] || movimiento.type;
-      valor.textContent = formatoCOP.format(Number(movimiento.amount));
-      estado.textContent = movimiento.status || "Completado";
-
-      fila.append(fecha, descripcion, numeroCuenta, tipo, valor, estado);
-      tablaMovimientos.appendChild(fila);
-    });
-  }
-
-  actualizarPaginacion(inicio, fin);
+  totalIngresos.textContent = formatoPesos.format(ingresos);
+  totalGastos.textContent = formatoPesos.format(gastos);
+  totalMovimientos.textContent = movimientos.length;
 }
 
+// Los filtros se pueden combinar: cuenta + tipo + rango de fechas
 function aplicarFiltros() {
-  const cuentaSeleccionada = filtroCuenta?.value || "";
-  const tipoSeleccionado = filtroTipo?.value || "";
-  const fechaDesde = fechaInicio?.value || "";
-  const fechaHasta = fechaFin?.value || "";
+  const cuenta = filtroCuenta.value;
+  const tipo = filtroTipo.value;
+  const desde = fechaInicio.value; // "AAAA-MM-DD" o vacío
+  const hasta = fechaFin.value;
 
   movimientosFiltrados = movimientos.filter((movimiento) => {
-    const fechaMovimiento = String(movimiento.date).slice(0, 10);
-    return (
-      (!cuentaSeleccionada ||
-        String(movimiento.accountId) === String(cuentaSeleccionada)) &&
-      (!tipoSeleccionado || movimiento.type === tipoSeleccionado) &&
-      (!fechaDesde || fechaMovimiento >= fechaDesde) &&
-      (!fechaHasta || fechaMovimiento <= fechaHasta)
-    );
+    const fecha = String(movimiento.date).slice(0, 10);
+    const cumpleCuenta = cuenta === "" || String(movimiento.accountId) === cuenta;
+    const cumpleTipo = tipo === "" || movimiento.type === tipo;
+    const cumpleDesde = desde === "" || fecha >= desde;
+    const cumpleHasta = hasta === "" || fecha <= hasta;
+    return cumpleCuenta && cumpleTipo && cumpleDesde && cumpleHasta;
   });
 
   paginaActual = 1;
-  renderizarMovimientos();
+  pintarTabla();
 }
 
-filtroCuenta?.addEventListener("change", aplicarFiltros);
-filtroTipo?.addEventListener("change", aplicarFiltros);
-fechaInicio?.addEventListener("change", aplicarFiltros);
-fechaFin?.addEventListener("change", aplicarFiltros);
+// Pinta solo los 10 movimientos de la página actual
+function pintarTabla() {
+  const totalPaginas = Math.max(1, Math.ceil(movimientosFiltrados.length / MOVIMIENTOS_POR_PAGINA));
+  const inicio = (paginaActual - 1) * MOVIMIENTOS_POR_PAGINA;
+  const fin = inicio + MOVIMIENTOS_POR_PAGINA;
+  const pagina = movimientosFiltrados.slice(inicio, fin);
 
-limpiarFiltros?.addEventListener("click", () => {
-  if (filtroCuenta) filtroCuenta.value = "";
-  if (filtroTipo) filtroTipo.value = "";
-  if (fechaInicio) fechaInicio.value = "";
-  if (fechaFin) fechaFin.value = "";
+  tabla.replaceChildren();
+
+  if (pagina.length === 0) {
+    tabla.innerHTML = `<tr><td colspan="6" class="empty-message">No se encontraron movimientos.</td></tr>`;
+  }
+
+  pagina.forEach((movimiento) => {
+    const cuenta = cuentas.find((item) => String(item.id) === String(movimiento.accountId));
+    const egreso = esSalida(movimiento.type);
+
+    const fila = document.createElement("tr");
+    const celdas = [
+      new Date(movimiento.date).toLocaleString("es-CO"),
+      movimiento.description,
+      cuenta ? enmascararNumero(cuenta.number) : "-",
+      NOMBRES_TIPO[movimiento.type] || movimiento.type,
+      `${egreso ? "−" : "+"} ${formatoPesos.format(movimiento.amount)}`,
+      "Completado"
+    ];
+
+    celdas.forEach((texto, posicion) => {
+      const celda = document.createElement("td");
+      celda.textContent = texto;
+      // La columna 4 es el valor: verde si entra, rojo si sale
+      if (posicion === 4) celda.className = egreso ? "valor-egreso" : "valor-ingreso";
+      fila.appendChild(celda);
+    });
+
+    tabla.appendChild(fila);
+  });
+
+  // Textos y botones de la paginación
+  const total = movimientosFiltrados.length;
+  textoPagina.textContent = paginaActual;
+  infoPaginacion.textContent =
+    total === 0 ? "Mostrando 0 de 0 movimientos" : `Mostrando ${inicio + 1} a ${Math.min(fin, total)} de ${total} movimientos`;
+  botonAnterior.disabled = paginaActual <= 1;
+  botonSiguiente.disabled = paginaActual >= totalPaginas;
+}
+
+filtroCuenta.addEventListener("change", aplicarFiltros);
+filtroTipo.addEventListener("change", aplicarFiltros);
+fechaInicio.addEventListener("change", aplicarFiltros);
+fechaFin.addEventListener("change", aplicarFiltros);
+
+botonLimpiar.addEventListener("click", () => {
+  filtroCuenta.value = "";
+  filtroTipo.value = "";
+  fechaInicio.value = "";
+  fechaFin.value = "";
   aplicarFiltros();
 });
 
-paginaAnterior?.addEventListener("click", () => {
-  if (paginaActual > 1) {
-    paginaActual -= 1;
-    renderizarMovimientos();
-  }
+botonAnterior.addEventListener("click", () => {
+  paginaActual -= 1;
+  pintarTabla();
 });
 
-paginaSiguiente?.addEventListener("click", () => {
-  const totalPaginas = Math.ceil(movimientosFiltrados.length / movimientosPorPagina);
-  if (paginaActual < totalPaginas) {
-    paginaActual += 1;
-    renderizarMovimientos();
-  }
+botonSiguiente.addEventListener("click", () => {
+  paginaActual += 1;
+  pintarTabla();
 });
 
 if (sesion !== null) {
-  cargarDatosIniciales();
+  cargarDatos();
 }
