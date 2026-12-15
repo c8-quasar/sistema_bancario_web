@@ -1,59 +1,81 @@
-import { API_URL, actualizarUsuario } from "./api.js";
+// perfil.js: ver y editar datos personales y cambiar la contraseña (módulo M6).
+import { obtenerUsuarioPorId, actualizarUsuario, buscarUsuarios } from "./api.js";
 import { protegerRuta, guardarSesion } from "./sesion.js";
 
 const sesion = protegerRuta();
 
-const formPerfil = document.getElementById("formPerfil") || document.querySelector("form");
-const inputNombre = document.getElementById("nombre") || document.getElementById("name");
-const inputDocumento = document.getElementById("documento") || document.getElementById("document");
-const inputCorreo = document.getElementById("correo") || document.getElementById("email");
-const inputTelefono = document.getElementById("telefono") || document.getElementById("phone");
-const inputDireccion = document.getElementById("direccion") || document.getElementById("address");
-const inputPasswordNueva = document.getElementById("passwordNueva") || document.getElementById("password");
+const formulario = document.getElementById("formPerfil");
+const inputNombre = document.getElementById("nombre");
+const inputDocumento = document.getElementById("documento");
+const inputCorreo = document.getElementById("correo");
+const inputTelefono = document.getElementById("telefono");
+const inputPasswordActual = document.getElementById("passwordActual");
+const inputPasswordNueva = document.getElementById("passwordNueva");
 
+let usuario = null; // datos del usuario tal como están en el servidor
+
+// 1. Al abrir la página, traemos los datos del usuario y llenamos el formulario
 async function cargarPerfil() {
-  if (!sesion) return;
-
-  if (inputNombre) inputNombre.value = sesion.nombre || "";
-  if (inputCorreo) inputCorreo.value = sesion.correo || "";
-
   try {
-    const res = await fetch(`${API_URL}/users/${encodeURIComponent(sesion.id)}`);
-    if (!res.ok) return;
-    const usuario = await res.json();
-
-    if (inputNombre) inputNombre.value = usuario.name || "";
-    if (inputDocumento) inputDocumento.value = usuario.document || "";
-    if (inputCorreo) inputCorreo.value = usuario.email || "";
-    if (inputTelefono) inputTelefono.value = usuario.phone || "";
-    if (inputDireccion) inputDireccion.value = usuario.address || "";
+    usuario = await obtenerUsuarioPorId(sesion.id);
+    inputNombre.value = usuario.name;
+    inputDocumento.value = usuario.document; // solo lectura: no se puede editar
+    inputCorreo.value = usuario.email;
+    inputTelefono.value = usuario.phone;
   } catch {
-    // Mantiene los datos básicos cargados desde sessionStorage
+    Swal.fire("Error", "No se pudieron cargar tus datos. Intenta de nuevo.", "error");
   }
 }
 
-formPerfil?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sesion) return;
+// 2. Al guardar, validamos y enviamos solo lo que se puede cambiar
+formulario.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  if (!usuario) return;
 
-  const cambios = {};
-  if (inputNombre?.value.trim()) cambios.name = inputNombre.value.trim();
-  if (inputTelefono?.value.trim()) cambios.phone = inputTelefono.value.trim();
-  if (inputDireccion?.value.trim()) cambios.address = inputDireccion.value.trim();
-  if (inputPasswordNueva?.value.trim()) cambios.password = inputPasswordNueva.value.trim();
+  const nombre = inputNombre.value.trim();
+  const correo = inputCorreo.value.trim().toLowerCase();
+  const telefono = inputTelefono.value.trim();
+  const passwordActual = inputPasswordActual.value;
+  const passwordNueva = inputPasswordNueva.value;
+
+  if (!nombre || !correo || !telefono) {
+    Swal.fire("Campos incompletos", "Nombre, correo y teléfono son obligatorios.", "warning");
+    return;
+  }
+
+  const cambios = { name: nombre, email: correo, phone: telefono };
+
+  // Cambio de contraseña: exige la contraseña actual y que sea correcta
+  if (passwordNueva !== "") {
+    if (passwordActual !== usuario.password) {
+      Swal.fire("Contraseña incorrecta", "La contraseña actual no coincide.", "error");
+      return;
+    }
+    if (passwordNueva.length < 6) {
+      Swal.fire("Contraseña muy corta", "La nueva contraseña debe tener mínimo 6 caracteres.", "warning");
+      return;
+    }
+    cambios.password = passwordNueva;
+  }
 
   try {
-    const actualizado = await actualizarUsuario(sesion.id, cambios);
-    guardarSesion({
-      id: sesion.id,
-      nombre: actualizado.name || cambios.name || sesion.nombre,
-      correo: actualizado.email || sesion.correo
-    });
+    // Si cambió el correo, revisamos que no lo use otra persona
+    if (correo !== usuario.email) {
+      const conEseCorreo = await buscarUsuarios("email", correo);
+      if (conEseCorreo.length > 0) {
+        Swal.fire("Correo en uso", "Ese correo ya está registrado por otro usuario.", "warning");
+        return;
+      }
+    }
 
-    if (inputPasswordNueva) inputPasswordNueva.value = "";
+    usuario = await actualizarUsuario(sesion.id, cambios);
+    guardarSesion(usuario); // actualiza el nombre que se ve en las demás páginas
+
+    inputPasswordActual.value = "";
+    inputPasswordNueva.value = "";
     Swal.fire("Perfil actualizado", "Tus datos se guardaron correctamente.", "success");
   } catch {
-    Swal.fire("Error", "No se pudieron actualizar los datos en el servidor.", "error");
+    Swal.fire("Error", "No se pudieron guardar los cambios. Intenta de nuevo.", "error");
   }
 });
 

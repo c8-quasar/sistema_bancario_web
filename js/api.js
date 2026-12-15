@@ -1,192 +1,105 @@
-const esLocal =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1";
+// api.js: TODAS las peticiones al backend están aquí.
+// Las pantallas nunca usan fetch directamente: llaman a estas funciones.
+// Si mañana cambiamos JSON Server por un backend real, solo se toca config.js.
+import { API_URL } from "./config.js";
 
-export const API_URL = esLocal
-  ? `http://${window.location.hostname}:3000`
-  : "https://sistema-bancario-web-99yx.onrender.com";
+// Función base: hace la petición, revisa que salió bien y devuelve el JSON.
+// Si algo falla, lanza un error para que la pantalla lo atrape con try/catch.
+async function pedir(ruta, opciones = {}) {
+  const respuesta = await fetch(`${API_URL}${ruta}`, {
+    headers: { "Content-Type": "application/json" },
+    ...opciones
+  });
 
-// Petición HTTP con tiempo de espera ampliado (45s) para tolerar el encendido en frío de Render
-async function peticionJson(ruta, opciones = {}, timeoutMs = 45000) {
-  const controller = new AbortController();
-  const temporizador = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const respuesta = await fetch(`${API_URL}${ruta}`, {
-      headers: {
-        "Content-Type": "application/json",
-        ...(opciones.headers || {})
-      },
-      ...opciones,
-      signal: controller.signal
-    });
-
-    if (!respuesta.ok) {
-      throw new Error(`Error HTTP ${respuesta.status} al consultar ${ruta}`);
-    }
-
-    if (respuesta.status === 204) return null;
-    return await respuesta.json();
-  } catch (error) {
-    if (error.name === "AbortError") {
-      throw new Error(
-        "El servidor tardó demasiado en responder (iniciando servicio en la nube). Intenta de nuevo en unos segundos."
-      );
-    }
-    throw error;
-  } finally {
-    clearTimeout(temporizador);
+  if (!respuesta.ok) {
+    throw new Error(`El servidor respondió con un error (${respuesta.status}).`);
   }
+
+  return await respuesta.json();
 }
 
-export function normalizarId(id) {
-  return String(id ?? "").trim();
+// Arma el cuerpo de una petición que envía datos (POST o PATCH)
+function enviar(metodo, datos) {
+  return { method: metodo, body: JSON.stringify(datos) };
 }
 
-/* ===================================================
-   USUARIOS (/users)
-   =================================================== */
-export async function obtenerUsuarios() {
-  return await peticionJson("/users");
-}
+/* ========== USUARIOS (/users) ========== */
 
+// Busca usuarios por un campo, por ejemplo: buscarUsuarios("email", "ana@correo.com")
+// JSON Server filtra en el servidor y siempre devuelve una lista.
 export async function buscarUsuarios(campo, valor) {
-  const usuarios = await obtenerUsuarios();
-  if (!campo || valor === undefined || valor === null) {
-    return usuarios;
-  }
+  return await pedir(`/users?${campo}=${encodeURIComponent(valor)}`);
+}
 
-  const valorBuscado = String(valor).trim().toLowerCase();
-  return usuarios.filter(
-    (u) => String(u[campo] ?? "").trim().toLowerCase() === valorBuscado
+export async function obtenerUsuarioPorId(id) {
+  return await pedir(`/users/${id}`);
+}
+
+export async function crearUsuario(usuario) {
+  return await pedir("/users", enviar("POST", usuario));
+}
+
+export async function actualizarUsuario(id, cambios) {
+  return await pedir(`/users/${id}`, enviar("PATCH", cambios));
+}
+
+// Devuelve el usuario si el correo y la contraseña coinciden, o null si no
+export async function iniciarSesion(correo, password) {
+  const lista = await pedir(
+    `/users?email=${encodeURIComponent(correo)}&password=${encodeURIComponent(password)}`
   );
+  return lista[0] || null;
 }
 
-export async function buscarUsuarioPorId(id) {
-  return await peticionJson(`/users/${encodeURIComponent(normalizarId(id))}`);
+/* ========== CUENTAS (/accounts) ========== */
+
+export async function obtenerCuentasPorUsuario(userId) {
+  return await pedir(`/accounts?userId=${encodeURIComponent(userId)}`);
 }
 
-export async function buscarUsuarioPorCorreo(correo) {
-  const limpio = String(correo || "").trim().toLowerCase();
-  const usuarios = await obtenerUsuarios();
-  return (
-    usuarios.find((u) => String(u.correo || u.email || "").toLowerCase() === limpio) ||
-    null
-  );
+export async function obtenerCuentaPorId(id) {
+  return await pedir(`/accounts/${id}`);
 }
 
-export async function crearUsuario(nuevoUsuario) {
-  return await peticionJson("/users", {
-    method: "POST",
-    body: JSON.stringify(nuevoUsuario)
-  });
-}
-
-export async function actualizarUsuario(id, datosActualizados) {
-  return await peticionJson(`/users/${encodeURIComponent(normalizarId(id))}`, {
-    method: "PATCH",
-    body: JSON.stringify(datosActualizados)
-  });
-}
-
-/* ===================================================
-   CUENTAS BANCARIAS (/accounts)
-   =================================================== */
+// Trae todas las cuentas del banco (se usa para no repetir números de cuenta)
 export async function obtenerTodasLasCuentas() {
-  return await peticionJson("/accounts");
+  return await pedir("/accounts");
 }
 
-export async function obtenerCuentasPorUsuario(usuarioId) {
-  const idBuscado = normalizarId(usuarioId);
-  const cuentas = await obtenerTodasLasCuentas();
-  return cuentas.filter((c) => {
-    const propietario = c.userId ?? c.usuarioId ?? c.idUsuario ?? c.clienteId;
-    return normalizarId(propietario) === idBuscado;
-  });
+// Busca una cuenta por su número completo. Devuelve la cuenta o null.
+export async function buscarCuentaPorNumero(numero) {
+  const lista = await pedir(`/accounts?number=${encodeURIComponent(numero)}`);
+  return lista[0] || null;
 }
 
-export async function obtenerCuentaPorId(cuentaId) {
-  return await peticionJson(`/accounts/${encodeURIComponent(normalizarId(cuentaId))}`);
+export async function crearCuenta(cuenta) {
+  return await pedir("/accounts", enviar("POST", cuenta));
 }
 
-export async function crearCuenta(nuevaCuenta) {
-  return await peticionJson("/accounts", {
-    method: "POST",
-    body: JSON.stringify(nuevaCuenta)
-  });
+export async function actualizarCuenta(id, cambios) {
+  return await pedir(`/accounts/${id}`, enviar("PATCH", cambios));
 }
 
-export async function actualizarCuenta(cuentaId, datosActualizados) {
-  return await peticionJson(`/accounts/${encodeURIComponent(normalizarId(cuentaId))}`, {
-    method: "PATCH",
-    body: JSON.stringify(datosActualizados)
-  });
+/* ========== MOVIMIENTOS (/transactions) ========== */
+
+export async function obtenerTransaccionesPorCuenta(accountId) {
+  return await pedir(`/transactions?accountId=${encodeURIComponent(accountId)}`);
 }
 
-export async function actualizarEstadoCuenta(cuentaId, nuevoEstado) {
-  const cuerpo =
-    typeof nuevoEstado === "object" && nuevoEstado !== null
-      ? nuevoEstado
-      : { status: nuevoEstado, estado: nuevoEstado };
+// Junta los movimientos de todas las cuentas de un usuario
+export async function obtenerTransaccionesPorUsuario(userId) {
+  const cuentas = await obtenerCuentasPorUsuario(userId);
+  const idsCuentas = cuentas.map((cuenta) => String(cuenta.id));
 
-  return await actualizarCuenta(cuentaId, cuerpo);
+  const todas = await pedir("/transactions");
+  return todas.filter((movimiento) => idsCuentas.includes(String(movimiento.accountId)));
 }
 
-/* ===================================================
-   TRANSACCIONES / MOVIMIENTOS (/transactions)
-   =================================================== */
-export async function obtenerTodasLasTransacciones() {
-  return await peticionJson("/transactions");
+export async function registrarTransaccion(movimiento) {
+  return await pedir("/transactions", enviar("POST", movimiento));
 }
 
-export async function obtenerTransaccionesPorCuenta(cuentaId) {
-  const idBuscado = normalizarId(cuentaId);
-  const transacciones = await obtenerTodasLasTransacciones();
-  return transacciones.filter((t) => {
-    const cuentaRef = t.accountId ?? t.cuentaId;
-    return normalizarId(cuentaRef) === idBuscado;
-  });
+// Se usa solo para deshacer una operación que falló a mitad de camino
+export async function eliminarTransaccion(id) {
+  return await pedir(`/transactions/${id}`, { method: "DELETE" });
 }
-
-export async function obtenerTransaccionesPorUsuario(usuarioId) {
-  const cuentasUsuario = await obtenerCuentasPorUsuario(usuarioId);
-  const idsCuentas = new Set(cuentasUsuario.map((c) => normalizarId(c.id)));
-  const idBuscado = normalizarId(usuarioId);
-  const transacciones = await obtenerTodasLasTransacciones();
-
-  return transacciones.filter((t) => {
-    const cuentaRef = normalizarId(t.accountId ?? t.cuentaId);
-    const usuarioRef = normalizarId(t.userId ?? t.usuarioId);
-    return idsCuentas.has(cuentaRef) || (usuarioRef !== "" && usuarioRef === idBuscado);
-  });
-}
-
-export async function registrarTransaccion(nuevaTransaccion) {
-  return await peticionJson("/transactions", {
-    method: "POST",
-    body: JSON.stringify(nuevaTransaccion)
-  });
-}
-
-/* ===================================================
-   AUTENTICACIÓN Y ALIAS DE COMPATIBILIDAD
-   =================================================== */
-export async function iniciarSesion(correo, clave) {
-  const correoLimpio = String(correo || "").trim().toLowerCase();
-  const claveLimpia = String(clave || "").trim();
-  const usuarios = await obtenerUsuarios();
-
-  return (
-    usuarios.find((u) => {
-      const emailUsuario = String(u.correo || u.email || "").trim().toLowerCase();
-      const passUsuario = String(u.clave || u.password || u.contrasena || "").trim();
-      return emailUsuario === correoLimpio && passUsuario === claveLimpia;
-    }) || null
-  );
-}
-
-export const crearCuentaApi = crearCuenta;
-export const registrarUsuario = crearUsuario;
-export const obtenerCuentas = obtenerTodasLasCuentas;
-export const obtenerMovimientos = obtenerTodasLasTransacciones;
-export const registrarMovimiento = registrarTransaccion;
