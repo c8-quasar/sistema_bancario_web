@@ -30,7 +30,7 @@ function prepararCuenta(cuenta, movimientosUsuario) {
     .sort((a, b) => new Date(b.date) - new Date(a.date)) // más recientes primero
     .map((mov) => ({
       descripcion: mov.description,
-      fecha: String(mov.date).slice(0, 10),
+      fecha: mov.date, // fecha completa con hora; dashboard.js la muestra en hora de Colombia
       // Los egresos se guardan en negativo para pintarlos en rojo
       monto: esSalida(mov.type) ? -Number(mov.amount) : Number(mov.amount)
     }));

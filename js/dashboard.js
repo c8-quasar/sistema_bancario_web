@@ -19,12 +19,15 @@ const listaMovimientos = document.querySelector("#lista-movimientos");
 
 let cuentas = [];
 
-// "2026-12-01" -> "1 dic 2026"
+// Las fechas se guardan en hora internacional (UTC) y aquí se muestran en la hora del computador:
+// "2026-12-17T03:00:00Z" -> "16 dic 2026, 10:00 p. m." en Colombia
 function fechaLegible(fecha) {
-  return new Date(`${fecha}T00:00:00`).toLocaleDateString("es-CO", {
+  return new Date(fecha).toLocaleString("es-CO", {
     day: "numeric",
     month: "short",
-    year: "numeric"
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
   });
 }
 

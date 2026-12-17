@@ -227,6 +227,14 @@ function mostrarError(mensaje) {
 
 /* ========== 4. PEDIR CONFIRMACIÓN ========== */
 
+// Convierte un texto (por ejemplo un nombre) en texto plano para meterlo en HTML.
+// Así, si alguien se registra con código en el nombre, se ve como texto y no se ejecuta.
+function textoSeguro(texto) {
+  const caja = document.createElement("div");
+  caja.textContent = texto;
+  return caja.innerHTML;
+}
+
 async function confirmarOperacion({ origen, destino, titular, monto }) {
   let resumen = `
     <p><strong>Operación:</strong> ${OPERACIONES[operacionActual].nombre}</p>
@@ -235,7 +243,7 @@ async function confirmarOperacion({ origen, destino, titular, monto }) {
   if (destino) {
     resumen += `
     <p><strong>Cuenta destino:</strong> ${enmascararNumero(destino.number)}</p>
-    <p><strong>Titular destino:</strong> ${titular}</p>`;
+    <p><strong>Titular destino:</strong> ${textoSeguro(titular)}</p>`;
   }
 
   resumen += `<p><strong>Monto:</strong> ${formatoPesos.format(monto)}</p>`;
