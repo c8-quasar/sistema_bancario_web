@@ -86,6 +86,16 @@ function pintarResumen() {
   totalMovimientos.textContent = movimientos.length;
 }
 
+// Devuelve el día "AAAA-MM-DD" de una fecha en la hora del computador (Colombia).
+// Ej: una transferencia de las 10:00 p. m. del 16 se guarda como "2026-12-17T03:00:00Z" (UTC),
+// pero aquí devuelve "2026-12-16", que es el día en que de verdad se hizo.
+function diaLocal(fecha) {
+  const d = new Date(fecha);
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
 // Los filtros se pueden combinar: cuenta + tipo + rango de fechas
 function aplicarFiltros() {
   const cuenta = filtroCuenta.value;
@@ -94,7 +104,7 @@ function aplicarFiltros() {
   const hasta = fechaFin.value;
 
   movimientosFiltrados = movimientos.filter((movimiento) => {
-    const fecha = String(movimiento.date).slice(0, 10);
+    const fecha = diaLocal(movimiento.date);
     const cumpleCuenta = cuenta === "" || String(movimiento.accountId) === cuenta;
     const cumpleTipo = tipo === "" || movimiento.type === tipo;
     const cumpleDesde = desde === "" || fecha >= desde;
