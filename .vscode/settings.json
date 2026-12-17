@@ -1,3 +1,7 @@
 {
-  "liveServer.settings.ignoreFiles": ["**/db.json", ".vscode/**"]
+  "liveServer.settings.ignoreFiles": [
+    "**/db.json",
+    ".vscode/**"
+  ],
+  "liveServer.settings.port": 5501
 }
